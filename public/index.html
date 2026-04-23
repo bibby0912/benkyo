@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#bc002d">
+<title>日文て形變化練習</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "Hiragino Sans", sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #333;
+  }
+  .container {
+    width: 95vw;
+    height: 92vh;
+    max-width: 1280px;
+    max-height: 860px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+  .header {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    padding: 14px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    background: rgba(255,255,255,0.95);
+    z-index: 10;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .score {
+    font-size: 13px; color: #555;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+  }
+  .score span { font-weight: 700; color: #bc002d; }
+  .jp-header-btn {
+    background: #fff;
+    border: 1px solid #1a1a1a;
+    color: #1a1a1a;
+    padding: 5px 14px;
+    border-radius: 0;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .jp-header-btn:hover:not(:disabled) {
+    background: #bc002d;
+    color: #fff;
+    border-color: #bc002d;
+  }
+  .jp-header-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 30px 40px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .slide.active { display: flex; opacity: 1; }
+
+  .big-title {
+    font-size: 50px; font-weight: bold; color: #667eea;
+    margin-bottom: 12px; text-align: center;
+  }
+  .subtitle {
+    font-size: 20px; color: #666; margin-bottom: 20px; text-align: center;
+  }
+  .verb-display {
+    font-size: 68px; font-weight: 900; color: #1a1a1a;
+    margin: 0 0 4px; line-height: 1.1; text-align: center;
+    letter-spacing: 0.08em;
+    position: relative; z-index: 2;
+  }
+  .verb-display::after {
+    content: '';
+    display: block;
+    width: 36px; height: 2px;
+    background: #bc002d;
+    margin: 14px auto 0;
+  }
+  .verb-meaning {
+    font-size: 14px; color: #888;
+    margin: 12px 0 22px;
+    text-align: center;
+    letter-spacing: 0.25em;
+    position: relative; z-index: 2;
+  }
+  .step-section {
+    width: 100%; max-width: 1200px;
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 14px;
+  }
+  .step-label {
+    font-size: 15px; color: #667eea; font-weight: bold;
+    margin-bottom: 10px; background: #eef0fc;
+    padding: 5px 14px; border-radius: 16px;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 62px;
+  }
+  .invisible-box { visibility: hidden; }
+  .step-row > .btn-group { grid-column: 2; }
+  .step-row > .result-side {
+    grid-column: 3;
+    justify-self: start;
+    min-width: 260px;
+    text-align: left;
+    font-size: 22px; font-weight: bold;
+    padding-left: 8px;
+    letter-spacing: 0.1em;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  }
+  .result-side .ans {
+    color: #bc002d; font-size: 22px; font-weight: 900;
+  }
+  .btn-group {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    padding: 13px 28px; font-size: 22px;
+    border: 1px solid #1a1a1a; border-radius: 0;
+    background: #fff; color: #1a1a1a; cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    font-weight: 700; min-width: 150px;
+    letter-spacing: 0.1em;
+  }
+  .btn:hover:not(:disabled) {
+    background: #1a1a1a; color: #fff; border-color: #1a1a1a;
+  }
+  .btn:disabled { cursor: default; opacity: 0.85; }
+  .btn.correct-answer {
+    background: #2d7a4f !important; color: #fff !important;
+    border-color: #2d7a4f !important;
+  }
+  .btn.wrong-answer {
+    background: #bc002d !important; color: #fff !important;
+    border-color: #bc002d !important;
+  }
+  /* 結束練習小按鈕（ghost） */
+  .end-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 22px; font-size: 13px;
+    background: transparent; color: #888;
+    border: 1px solid #ccc; border-radius: 0;
+    cursor: pointer; letter-spacing: 0.35em;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+    margin-top: 12px;
+  }
+  .end-btn:hover {
+    color: #bc002d; border-color: #bc002d;
+  }
+  .end-btn-wrap {
+    margin-top: 14px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  /* 下一題按鈕 */
+  .next-btn {
+    padding: 12px 40px; font-size: 17px;
+    background: #1a1a1a; color: #fff;
+    border: 1px solid #1a1a1a; border-radius: 0;
+    cursor: pointer; font-weight: 700;
+    letter-spacing: 0.4em;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .next-btn:hover { background: #bc002d; border-color: #bc002d; }
+
+  .inline-result {
+    font-size: 22px; font-weight: bold; margin-top: 10px;
+    min-height: 30px; text-align: center;
+  }
+  .inline-result .ans {
+    color: #bc002d; font-size: 26px; font-weight: bold;
+  }
+  .correct-text { color: #2d7a4f; }
+  .wrong-text { color: #bc002d; }
+  .result-side {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  }
+
+  .next-wrapper {
+    margin-top: 10px; min-height: 48px; display: flex; justify-content: center;
+  }
+  .home-corner {
+    position: absolute;
+    bottom: 12px; right: 18px;
+    font-size: 13px; color: #999;
+    background: none; border: none;
+    cursor: pointer; padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .home-corner:hover { background: #f0f2fd; color: #667eea; }
+
+  .rules-hint {
+    margin-top: 20px; padding: 16px 26px; background: #f7f8fd;
+    border-radius: 12px; font-size: 14px; color: #666;
+    max-width: 800px; line-height: 1.7;
+  }
+  .rules-hint b { color: #667eea; }
+  .footer-tip {
+    position: absolute; bottom: 100px; left: 0; right: 0;
+    text-align: center; font-size: 12px; color: #888;
+    letter-spacing: 0.1em;
+    z-index: 2;
+  }
+  .switch-link {
+    display: inline-block;
+    margin-top: 40px;
+    color: #888;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.3em;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  }
+  .switch-link:hover {
+    color: #bc002d;
+    border-bottom-color: #bc002d;
+  }
+  .hidden { display: none !important; }
+
+  /* 錯題複習頁 */
+  .review-container {
+    width: 100%; max-width: 1100px;
+    height: calc(100% - 180px);
+    display: flex; flex-direction: column;
+  }
+  .review-title {
+    font-size: 32px; font-weight: bold; color: #667eea;
+    margin-bottom: 8px; text-align: center;
+  }
+  .review-summary {
+    font-size: 15px; color: #666; text-align: center; margin-bottom: 14px;
+  }
+  .review-table-wrap {
+    flex: 1; overflow-y: auto; border: 1px solid #e5e7f5;
+    border-radius: 12px; background: #fafbff;
+  }
+  .review-table {
+    width: 100%; border-collapse: collapse; font-size: 15px;
+  }
+  .review-table thead {
+    position: sticky; top: 0;
+    background: #667eea; color: white;
+  }
+  .review-table th, .review-table td {
+    padding: 10px 12px; text-align: center;
+    border-bottom: 1px solid #e5e7f5;
+  }
+  .review-table th { font-weight: bold; font-size: 14px; }
+  .review-table tbody tr:hover { background: #f0f2fd; }
+  .review-table .verb-col { font-weight: bold; font-size: 17px; color: #333; }
+  .review-table .teform-col { color: #667eea; font-weight: bold; font-size: 16px; }
+  .review-table .count-col { color: #f44336; font-weight: bold; font-size: 17px; }
+  .review-table .kana-col { color: #888; font-size: 13px; }
+  .review-empty {
+    padding: 60px 20px; text-align: center;
+    color: #999; font-size: 18px;
+  }
+  .review-controls {
+    display: flex; gap: 12px; justify-content: center;
+    margin-top: 14px;
+  }
+
+  @media (max-width: 700px) {
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      height: -webkit-fill-available;
+    }
+    .container {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      height: -webkit-fill-available;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+    .header {
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-left { gap: 6px; flex-wrap: wrap; }
+    .jp-header-btn {
+      font-size: 11px;
+      padding: 4px 9px;
+      letter-spacing: 0.1em;
+    }
+    .score { font-size: 11px; }
+    .slide { padding: 78px 16px 30px; }
+
+    /* 登入頁縮小 */
+    #login-box > div:first-child {
+      font-size: 46px !important;
+    }
+    .name-input {
+      width: 90% !important;
+      max-width: 300px;
+      font-size: 18px;
+      padding: 10px 14px;
+    }
+    #pin-input {
+      width: 170px !important;
+      font-size: 20px !important;
+    }
+
+    /* 題目頁 */
+    .slide {
+      padding-top: calc(88px + env(safe-area-inset-top, 0px));
+    }
+    .verb-display { font-size: 44px; letter-spacing: 0.05em; }
+    .verb-meaning { font-size: 13px; letter-spacing: 0.15em; margin: 8px 0 16px; }
+    .player-tag {
+      top: auto; right: auto;
+      position: static;
+      display: block;
+      text-align: center;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      font-size: 17px;
+      padding: 10px 14px;
+      min-width: 0;
+      letter-spacing: 0.05em;
+    }
+    .step-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .step-row > .btn-group { grid-column: 1; }
+    .step-row > .result-side {
+      grid-column: 1;
+      justify-self: center;
+      min-width: 0;
+      text-align: center;
+      padding-left: 0;
+      font-size: 18px;
+    }
+    .result-side .ans { font-size: 20px; }
+    .next-btn { font-size: 15px; padding: 10px 28px; letter-spacing: 0.2em; }
+
+    /* て形選項：手機版 2x2 排列 */
+    #teform-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    #teform-options .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 14px 8px;
+    }
+    /* 類別選項：1類2類3類 手機版 3 欄、總寬與 2+2 一致 */
+    #group-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+    #group-buttons .btn {
+      width: 100%;
+      min-width: 0;
+      padding: 14px 4px;
+      font-size: 17px;
+      letter-spacing: 0.05em;
+    }
+
+    /* 結束練習更往下、跟下一題區分 */
+    .end-btn-wrap { margin-top: 42px; }
+
+    /* 主選單 */
+    .welcome-text, #menu-box > div:first-child {
+      font-size: 30px !important;
+    }
+    .jp-btn {
+      min-width: 180px;
+      font-size: 16px;
+      padding: 14px 36px;
+      letter-spacing: 0.3em;
+    }
+
+    /* 排行榜手機版 */
+    .lb-title { font-size: 28px; letter-spacing: 0.1em; }
+    .lb-subtitle { font-size: 11px; letter-spacing: 0.2em; margin-bottom: 14px; }
+    .podium {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      max-width: 100%;
+      padding: 0 8px;
+      margin-bottom: 12px;
+    }
+    .podium-slot {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      overflow: hidden;
+    }
+    .podium-slot .podium-name {
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .podium-slot .podium-score { font-size: 15px; }
+    .podium-slot .podium-total { font-size: 10px; }
+    .podium-slot .podium-date {
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    .podium-1 .podium-name { font-size: 15px; }
+    .podium-slot .podium-stand { font-size: 24px; padding-bottom: 6px; }
+    .podium-1 .podium-stand { height: 80px; }
+    .podium-2 .podium-stand { height: 58px; }
+    .podium-3 .podium-stand { height: 40px; }
+    .rest-list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 0 8px;
+    }
+    .rest-item { padding: 8px 6px; min-width: 0; overflow: hidden; }
+    .rest-item .name {
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rest-item .score { font-size: 15px; }
+    .rest-item .date { font-size: 9px; white-space: nowrap; }
+    .lb-continue-wrap { margin-top: 20px; }
+    .lb-continue-wrap .jp-btn {
+      min-width: 180px;
+      padding: 12px 32px;
+      font-size: 15px;
+    }
+
+    /* 裝飾元素在手機隱藏 / 縮小 */
+    .kanji-bg.left { font-size: 160px; left: 10px; top: 80px; }
+    .kanji-bg.right { font-size: 120px; right: 10px; }
+    .jp-vertical { display: none; }
+    .hinomaru { width: 100px; height: 100px; }
+    .seigaiha-bg { height: 50px; }
+
+    /* 手機版：隱藏底部鍵盤提示、返回主頁按鈕 */
+    .footer-tip { display: none; }
+    .home-corner { display: none; }
+
+    /* 錯題複習表格 */
+    .review-container { height: calc(100% - 160px); }
+    .review-title { font-size: 22px; }
+    .review-summary { font-size: 12px; }
+    .review-table { font-size: 11px; }
+    .review-table th, .review-table td { padding: 6px 4px; }
+    .review-table .verb-col { font-size: 13px; }
+    .review-table .teform-col { font-size: 12px; }
+    .review-table .kana-col { font-size: 10px; }
+    .review-table .count-col { font-size: 13px; }
+
+    /* 題目頁結束練習按鈕（縮小、細節） */
+    .end-btn { font-size: 11px; padding: 6px 16px; letter-spacing: 0.2em; }
+  }
+
+  /* ===== 登入 / 主選單（日式） ===== */
+  .name-input {
+    display: block;
+    width: 360px; max-width: 80%;
+    padding: 14px 18px;
+    font-size: 22px;
+    border: none;
+    border-bottom: 2px solid #1a1a1a;
+    border-radius: 0;
+    text-align: center;
+    outline: none;
+    transition: all 0.2s;
+    margin: 0 auto 24px;
+    background: transparent;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  }
+  .name-input::placeholder {
+    color: #bbb;
+    font-size: 18px;
+    letter-spacing: 0.2em;
+  }
+  .name-input:focus {
+    border-bottom-color: #bc002d;
+  }
+  .jp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 58px;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1a1a1a;
+    background: #fff;
+    border: 1px solid #1a1a1a;
+    border-radius: 0;
+    cursor: pointer;
+    letter-spacing: 0.45em;
+    transition: background 0.3s, color 0.3s, border-color 0.3s, letter-spacing 0.3s;
+    min-width: 240px;
+    position: relative;
+  }
+  .jp-btn .jp-btn-arrow {
+    display: inline-block;
+    width: 22px; height: 1px;
+    background: currentColor;
+    position: relative;
+    transition: width 0.3s;
+  }
+  .jp-btn .jp-btn-arrow::after {
+    content: '';
+    position: absolute;
+    right: 0; top: -3px;
+    width: 8px; height: 1px;
+    background: currentColor;
+    transform: rotate(35deg);
+    transform-origin: right center;
+  }
+  .jp-btn:hover {
+    background: #bc002d;
+    color: #fff;
+    border-color: #bc002d;
+    letter-spacing: 0.5em;
+  }
+  .jp-btn:hover .jp-btn-arrow {
+    width: 32px;
+  }
+  .jp-btn:disabled { cursor: wait; opacity: 0.7; }
+  .jp-btn.loading:hover {
+    background: #fff;
+    color: #1a1a1a;
+    border-color: #1a1a1a;
+    letter-spacing: 0.45em;
+  }
+  .jp-spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(26,26,26,0.2);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: jp-spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 10px;
+  }
+  @keyframes jp-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* 全頁載入遮罩（自動登入時用）*/
+  .page-loader {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 20;
+  }
+  .page-loader .jp-spinner {
+    width: 28px; height: 28px;
+    border-width: 3px;
+    margin: 0;
+  }
+  .page-loader .loader-text {
+    font-size: 12px;
+    color: #888;
+    letter-spacing: 0.4em;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    gap: 14px;
+    max-width: 560px;
+    margin-top: 14px;
+  }
+  .menu-btn {
+    padding: 18px 20px;
+    font-size: 20px;
+    border: 2px solid #667eea;
+    border-radius: 14px;
+    background: white;
+    color: #667eea;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+  }
+  .menu-btn:hover {
+    background: #667eea; color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+  }
+  .menu-btn.accent {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white; border: none;
+  }
+  .menu-btn.accent:hover { box-shadow: 0 10px 25px rgba(118,75,162,0.5); }
+  .menu-btn.danger {
+    border-color: #f44336; color: #f44336;
+  }
+  .menu-btn.danger:hover { background: #f44336; color: white; }
+  .welcome-text {
+    font-size: 42px; font-weight: bold; color: #667eea;
+    margin-bottom: 8px; text-align: center;
+  }
+  .welcome-sub {
+    font-size: 18px; color: #888; margin-bottom: 20px;
+  }
+  .current-user-tag {
+    display: inline-block;
+    background: #fff;
+    color: #1a1a1a;
+    padding: 6px 18px;
+    font-size: 14px;
+    font-weight: bold;
+    border: 1px solid #bc002d;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    letter-spacing: 0.1em;
+  }
+  .welcome-sub {
+    font-size: 15px; color: #888;
+    margin-bottom: 20px;
+  }
+
+  /* ===== 日式設計元素 ===== */
+  /* 日之丸 (Hinomaru) */
+  .hinomaru {
+    position: absolute;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #bc002d 65%, rgba(188,0,45,0) 80%);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.12;
+  }
+  .hinomaru.top-right { top: -60px; right: -30px; }
+  .hinomaru.bottom-left { bottom: -60px; left: -40px; }
+  /* 青海波紋路 (Seigaiha) - SVG 平鋪 */
+  .seigaiha-bg {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 80px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30' viewBox='0 0 60 30'><g fill='none' stroke='%23bc002d' stroke-width='1.2' opacity='0.35'><path d='M0,30 A15,15 0 0 1 30,30'/><path d='M30,30 A15,15 0 0 1 60,30'/><path d='M-15,30 A15,15 0 0 1 15,30'/><path d='M45,30 A15,15 0 0 1 75,30'/><path d='M0,22 A10,10 0 0 1 20,22'/><path d='M20,22 A10,10 0 0 1 40,22'/><path d='M40,22 A10,10 0 0 1 60,22'/><path d='M0,14 A6,6 0 0 1 12,14'/><path d='M12,14 A6,6 0 0 1 24,14'/><path d='M24,14 A6,6 0 0 1 36,14'/><path d='M36,14 A6,6 0 0 1 48,14'/><path d='M48,14 A6,6 0 0 1 60,14'/></g></svg>");
+    background-repeat: repeat-x;
+    background-position: bottom;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* 大型裝飾性漢字 */
+  .kanji-bg {
+    position: absolute;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+    font-weight: 900;
+    color: #bc002d;
+    opacity: 0.05;
+    line-height: 0.9;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+  }
+  .kanji-bg.left { top: 90px; left: 40px; font-size: 280px; writing-mode: vertical-rl; }
+  .kanji-bg.right { bottom: 60px; right: 40px; font-size: 200px; }
+  /* 直書小標題 */
+  .jp-vertical {
+    writing-mode: vertical-rl;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    position: absolute;
+    top: 80px; right: 40px;
+    font-size: 18px;
+    color: #bc002d;
+    letter-spacing: 0.4em;
+    z-index: 1;
+    opacity: 0.85;
+  }
+  .jp-vertical::before {
+    content: '';
+    display: block;
+    width: 2px; height: 30px;
+    background: #bc002d;
+    margin: 0 auto 8px;
+  }
+
+  /* ===== 排行榜頁（日式風）===== */
+  .lb-title {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+    font-size: 48px; font-weight: 900;
+    color: #1a1a1a;
+    text-align: center;
+    margin-bottom: 4px;
+    letter-spacing: 0.15em;
+    position: relative;
+    z-index: 2;
+  }
+  .lb-subtitle {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 13px; color: #bc002d;
+    text-align: center; margin-bottom: 24px;
+    letter-spacing: 0.4em;
+    position: relative;
+    z-index: 2;
+  }
+  .podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+  .podium-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 210px;
+    text-align: center;
+  }
+  .podium-slot .medal {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 36px; line-height: 1;
+    color: #bc002d; font-weight: 900;
+    letter-spacing: 0.1em;
+  }
+  .podium-slot .podium-name {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 22px; font-weight: bold; color: #1a1a1a;
+    margin-top: 6px; max-width: 100%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .podium-slot .podium-score {
+    font-size: 26px; font-weight: bold; color: #bc002d;
+    margin-top: 2px;
+  }
+  .podium-slot .podium-total {
+    font-size: 13px; color: #888;
+  }
+  .podium-slot .podium-date {
+    font-size: 12px; color: #aaa; margin-top: 2px;
+  }
+  .podium-slot .podium-stand {
+    margin-top: 10px;
+    color: white;
+    font-weight: 900;
+    font-size: 36px;
+    letter-spacing: 0.1em;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 10px rgba(0,0,0,0.1);
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    box-sizing: border-box;
+  }
+  .podium-1 { order: 2; }
+  .podium-1 .medal { font-size: 42px; }
+  .podium-1 .podium-name { font-size: 26px; }
+  .podium-1 .podium-stand {
+    height: 150px;
+    background: linear-gradient(180deg, #bc002d, #8b001f);
+    color: #fff;
+  }
+  .podium-2 { order: 1; }
+  .podium-2 .podium-stand {
+    height: 110px;
+    background: linear-gradient(180deg, #3a3a3a, #1a1a1a);
+    color: #fff;
+  }
+  .podium-3 { order: 3; }
+  .podium-3 .podium-stand {
+    height: 75px;
+    background: linear-gradient(180deg, #8b6f47, #5c4428);
+    color: #fff;
+  }
+  .podium-slot.empty { opacity: 0.4; }
+  .podium-slot.empty .podium-name { color: #bbb; }
+
+  .rest-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    position: relative; z-index: 1;
+  }
+  .rest-item {
+    padding: 12px 10px;
+    background: white;
+    border: 1px solid #e5e7f5;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .rest-item .rank {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 15px; color: #bc002d; font-weight: 900;
+    letter-spacing: 0.05em;
+  }
+  .rest-item .name {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 17px; font-weight: bold; color: #1a1a1a; margin: 2px 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .rest-item .score {
+    font-size: 18px; color: #bc002d; font-weight: bold;
+  }
+  .rest-item .date {
+    font-size: 11px; color: #aaa;
+  }
+  .lb-empty {
+    text-align: center; color: #999; font-size: 18px;
+    padding: 40px; margin-top: 20px;
+  }
+  .lb-continue-wrap {
+    margin-top: 26px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .lb-me-tag {
+    display: inline-block; background: #bc002d; color: white;
+    font-size: 10px; padding: 1px 6px; border-radius: 8px;
+    margin-left: 4px; vertical-align: middle;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  /* 題目頁使用者顯示 */
+  .player-tag {
+    position: absolute;
+    top: 70px; right: 30px;
+    font-size: 12px; color: #888;
+    z-index: 5;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    letter-spacing: 0.2em;
+  }
+  .player-tag b { color: #bc002d; font-weight: 900; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <button class="jp-header-btn" onclick="openLeaderboard()">排行榜</button>
+        <button class="jp-header-btn" onclick="openReview()" id="review-header-btn">錯題記錄</button>
+        <button class="jp-header-btn" onclick="startQuiz(true)" id="review-mode-btn">只練錯題</button>
+      </div>
+      <div class="header-right">
+        <div class="score">答對　<span id="correct-count">0</span> ／ <span id="total-count">0</span></div>
+      </div>
+    </div>
+
+    <!-- 起始頁（登入 or 主選單）-->
+    <div class="slide active" id="slide-start">
+      <div class="hinomaru top-right"></div>
+      <div class="hinomaru bottom-left"></div>
+      <div class="kanji-bg left">挑戦</div>
+      <div class="jp-vertical">日本語　て形　練習帳</div>
+
+      <!-- 登入（未輸入名字時顯示）-->
+      <div id="login-box" style="position:relative; z-index:1; text-align:center; display:flex; flex-direction:column; align-items:center;">
+        <div style="font-family:'Yu Mincho','Hiragino Mincho ProN',serif; font-size:68px; font-weight:900; color:#1a1a1a; letter-spacing:0.15em; line-height:1.1; text-align:center;">て形練習</div>
+        <div style="font-size:12px; color:#bc002d; letter-spacing:0.5em; margin-top:8px; text-align:center;">TE-FORM PRACTICE</div>
+        <div style="width:40px; height:2px; background:#bc002d; margin:20px auto 24px;"></div>
+        <div id="login-reminder" style="font-size:12px; color:#888; letter-spacing:0.1em; margin-bottom:20px; line-height:1.7; max-width:420px; text-align:center;">
+          ⚠ 請牢記名字與 PIN（跨裝置通用、第一次輸入即自動建立）
+        </div>
+        <input type="text" id="name-input" class="name-input" placeholder="お名前" maxlength="20" autocomplete="off" />
+        <input type="text" id="pin-input" class="name-input" placeholder="4 位數 PIN 碼" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}" style="letter-spacing:0.8em; text-align:center; width:220px; font-size:22px;" />
+        <div id="login-error" class="hidden" style="color:#bc002d; font-size:14px; margin:-6px 0 12px; letter-spacing:0.15em; font-weight:700;"></div>
+        <button class="jp-btn" id="login-btn" onclick="loginUser()">挑戦する<span class="jp-btn-arrow"></span></button>
+        <div style="margin-top:22px; font-size:12px; color:#888; letter-spacing:0.3em; text-align:center;">
+          全 <span id="verb-total">0</span> 問　／　N5〜N3
+        </div>
+      </div>
+
+      <!-- 主選單（已登入）-->
+      <div id="menu-box" class="hidden" style="position:relative; z-index:1; text-align:center; display:flex; flex-direction:column; align-items:center;">
+        <div style="font-family:'Yu Mincho','Hiragino Mincho ProN',serif; font-size:44px; font-weight:900; color:#1a1a1a; letter-spacing:0.1em;">ようこそ、<span id="welcome-name" style="color:#bc002d;"></span></div>
+        <div style="width:40px; height:2px; background:#bc002d; margin:16px auto 14px;"></div>
+        <div style="font-family:'Yu Mincho','Hiragino Mincho ProN',serif; font-size:15px; color:#666; letter-spacing:0.25em;">
+          累計答對　<b style="color:#bc002d; font-size:20px;" id="cum-correct">0</b>　題　／　共答題數 <b id="cum-total">0</b>
+        </div>
+        <button class="jp-btn" onclick="startQuiz(false)" style="margin-top:36px;">開始練習<span class="jp-btn-arrow"></span></button>
+        <span class="switch-link" onclick="logoutUser()">切換挑戰者</span>
+      </div>
+
+      <div class="seigaiha-bg"></div>
+
+      <!-- 自動登入讀取遮罩 -->
+      <div class="page-loader hidden" id="auto-login-loader">
+        <span class="jp-spinner"></span>
+        <div class="loader-text">読み込み中...</div>
+      </div>
+    </div>
+
+    <!-- 排行榜頁 -->
+    <div class="slide" id="slide-leaderboard">
+      <div class="hinomaru top-right"></div>
+      <div class="hinomaru bottom-left"></div>
+      <div class="kanji-bg right">番</div>
+
+      <div class="lb-title">排&nbsp;&nbsp;行&nbsp;&nbsp;榜</div>
+      <div class="lb-subtitle" id="lb-subtitle">CHALLENGERS RANKING</div>
+
+      <div class="podium" id="podium"></div>
+      <div class="rest-list" id="rest-list"></div>
+      <div class="lb-empty hidden" id="lb-empty">
+        まだ挑戦者がいません<br><span style="font-size:14px; color:#bc002d; letter-spacing:0.3em;">BE THE FIRST CHALLENGER</span>
+      </div>
+
+      <div class="lb-continue-wrap">
+        <button class="jp-btn" onclick="startQuiz(false)">繼續挑戰<span class="jp-btn-arrow"></span></button>
+      </div>
+
+      <div class="seigaiha-bg"></div>
+
+      <button class="home-corner" onclick="backToStart()">← 返回主頁</button>
+    </div>
+
+    <!-- 題目頁 -->
+    <div class="slide" id="slide-question">
+      <div class="hinomaru top-right"></div>
+      <div class="kanji-bg left">問</div>
+      <div class="player-tag">挑戦者　<b id="player-tag-name">—</b></div>
+      <div class="verb-display" id="verb-display"></div>
+      <div class="verb-meaning" id="verb-meaning"></div>
+
+      <div class="step-section">
+        <div class="step-row">
+          <div class="btn-group" id="group-buttons">
+            <button class="btn" data-group="1" onclick="checkGroup(1)">1 類</button>
+            <button class="btn" data-group="2" onclick="checkGroup(2)">2 類</button>
+            <button class="btn" data-group="3" onclick="checkGroup(3)">3 類</button>
+          </div>
+          <div class="result-side" id="group-result"></div>
+        </div>
+      </div>
+
+      <div class="step-section invisible-box" id="teform-section">
+        <div class="step-row">
+          <div class="btn-group" id="teform-options"></div>
+          <div class="result-side" id="teform-result"></div>
+        </div>
+      </div>
+
+      <div class="next-wrapper">
+        <button class="next-btn hidden" id="next-btn" onclick="nextQuestion()">下一題　→</button>
+      </div>
+
+      <div class="end-btn-wrap">
+        <button class="end-btn" onclick="endPractice()">結束練習 → 排行榜</button>
+      </div>
+
+      <div class="seigaiha-bg"></div>
+      <button class="home-corner hidden" id="back-btn" onclick="backToStart()">← 返回主頁</button>
+      <div class="footer-tip">鍵盤：1 / 2 / 3 選類別　|　Enter 下一題</div>
+    </div>
+
+    <!-- 錯題複習頁 -->
+    <div class="slide" id="slide-review">
+      <div class="review-container">
+        <div class="review-title">📝 錯題複習</div>
+        <div class="review-summary" id="review-summary"></div>
+        <div class="review-table-wrap">
+          <table class="review-table" id="review-table">
+            <thead>
+              <tr>
+                <th>ます形</th>
+                <th>讀音</th>
+                <th>意思</th>
+                <th>類別</th>
+                <th>て形</th>
+                <th>類別錯</th>
+                <th>て形錯</th>
+                <th>共錯</th>
+                <th>最後錯</th>
+              </tr>
+            </thead>
+            <tbody id="review-tbody"></tbody>
+          </table>
+          <div class="review-empty hidden" id="review-empty">
+            🎉 目前沒有錯題紀錄！繼續加油～
+          </div>
+        </div>
+        <div class="review-controls">
+          <button class="btn small" onclick="backToStart()">返回主頁</button>
+          <button class="btn small" style="border-color:#f44336;color:#f44336;" onclick="clearWrongLog()">🗑 清除全部錯題紀錄</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/* ========== 題庫（N5〜N3，約 400 題）========== */
+const verbs = [
+  /* ===== 1 類（五段）===== */
+  // う 結尾
+  { masu:'買います', kana:'かいます', meaning:'買', group:1, teform:'買って' },
+  { masu:'会います', kana:'あいます', meaning:'見面', group:1, teform:'会って' },
+  { masu:'歌います', kana:'うたいます', meaning:'唱歌', group:1, teform:'歌って' },
+  { masu:'言います', kana:'いいます', meaning:'說', group:1, teform:'言って' },
+  { masu:'思います', kana:'おもいます', meaning:'覺得/認為', group:1, teform:'思って' },
+  { masu:'使います', kana:'つかいます', meaning:'使用', group:1, teform:'使って' },
+  { masu:'洗います', kana:'あらいます', meaning:'洗', group:1, teform:'洗って' },
+  { masu:'手伝います', kana:'てつだいます', meaning:'幫忙', group:1, teform:'手伝って' },
+  { masu:'払います', kana:'はらいます', meaning:'付款', group:1, teform:'払って' },
+  { masu:'もらいます', kana:'もらいます', meaning:'得到', group:1, teform:'もらって' },
+  { masu:'習います', kana:'ならいます', meaning:'學習', group:1, teform:'習って' },
+  { masu:'通います', kana:'かよいます', meaning:'往返/通勤', group:1, teform:'通って' },
+  { masu:'笑います', kana:'わらいます', meaning:'笑', group:1, teform:'笑って' },
+  { masu:'違います', kana:'ちがいます', meaning:'不同', group:1, teform:'違って' },
+  { masu:'吸います', kana:'すいます', meaning:'吸', group:1, teform:'吸って' },
+  { masu:'誘います', kana:'さそいます', meaning:'邀請', group:1, teform:'誘って' },
+  { masu:'失います', kana:'うしないます', meaning:'失去', group:1, teform:'失って' },
+  { masu:'奪います', kana:'うばいます', meaning:'搶奪', group:1, teform:'奪って' },
+  { masu:'舞います', kana:'まいます', meaning:'舞動', group:1, teform:'舞って' },
+  { masu:'しまいます', kana:'しまいます', meaning:'收起/完成', group:1, teform:'しまって' },
+  { masu:'祝います', kana:'いわいます', meaning:'慶祝', group:1, teform:'祝って' },
+  { masu:'従います', kana:'したがいます', meaning:'遵從', group:1, teform:'従って' },
+  { masu:'願います', kana:'ねがいます', meaning:'祈求', group:1, teform:'願って' },
+  { masu:'疑います', kana:'うたがいます', meaning:'懷疑', group:1, teform:'疑って' },
+  { masu:'迷います', kana:'まよいます', meaning:'猶豫/迷路', group:1, teform:'迷って' },
+  { masu:'間に合います', kana:'まにあいます', meaning:'來得及', group:1, teform:'間に合って' },
+  { masu:'伺います', kana:'うかがいます', meaning:'拜訪(謙讓)', group:1, teform:'伺って' },
+  { masu:'合います', kana:'あいます', meaning:'符合', group:1, teform:'合って' },
+  { masu:'救います', kana:'すくいます', meaning:'拯救', group:1, teform:'救って' },
+  { masu:'叶います', kana:'かないます', meaning:'實現', group:1, teform:'叶って' },
+  { masu:'漂います', kana:'ただよいます', meaning:'漂浮', group:1, teform:'漂って' },
+  { masu:'酔います', kana:'よいます', meaning:'喝醉', group:1, teform:'酔って' },
+  { masu:'這います', kana:'はいます', meaning:'爬行', group:1, teform:'這って' },
+  { masu:'匂います', kana:'においます', meaning:'散發味道', group:1, teform:'匂って' },
+  { masu:'揃います', kana:'そろいます', meaning:'齊全', group:1, teform:'揃って' },
+
+  // つ 結尾
+  { masu:'待ちます', kana:'まちます', meaning:'等', group:1, teform:'待って' },
+  { masu:'立ちます', kana:'たちます', meaning:'站立', group:1, teform:'立って' },
+  { masu:'持ちます', kana:'もちます', meaning:'拿', group:1, teform:'持って' },
+  { masu:'勝ちます', kana:'かちます', meaning:'勝利', group:1, teform:'勝って' },
+  { masu:'打ちます', kana:'うちます', meaning:'打', group:1, teform:'打って' },
+  { masu:'育ちます', kana:'そだちます', meaning:'成長', group:1, teform:'育って' },
+  { masu:'保ちます', kana:'たもちます', meaning:'保持', group:1, teform:'保って' },
+  { masu:'経ちます', kana:'たちます', meaning:'(時間)經過', group:1, teform:'経って' },
+  { masu:'放ちます', kana:'はなちます', meaning:'放出', group:1, teform:'放って' },
+  { masu:'役立ちます', kana:'やくだちます', meaning:'有用', group:1, teform:'役立って' },
+  { masu:'目立ちます', kana:'めだちます', meaning:'顯眼', group:1, teform:'目立って' },
+  { masu:'建ちます', kana:'たちます', meaning:'建成', group:1, teform:'建って' },
+  { masu:'討ちます', kana:'うちます', meaning:'討伐', group:1, teform:'討って' },
+
+  // る 結尾（1類：ら/り/る/れ/ろ段）
+  { masu:'帰ります', kana:'かえります', meaning:'回家', group:1, teform:'帰って' },
+  { masu:'走ります', kana:'はしります', meaning:'跑', group:1, teform:'走って' },
+  { masu:'作ります', kana:'つくります', meaning:'製作', group:1, teform:'作って' },
+  { masu:'取ります', kana:'とります', meaning:'拿取', group:1, teform:'取って' },
+  { masu:'分かります', kana:'わかります', meaning:'懂/明白', group:1, teform:'分かって' },
+  { masu:'要ります', kana:'いります', meaning:'需要', group:1, teform:'要って' },
+  { masu:'知ります', kana:'しります', meaning:'知道', group:1, teform:'知って' },
+  { masu:'入ります', kana:'はいります', meaning:'進入', group:1, teform:'入って' },
+  { masu:'切ります', kana:'きります', meaning:'切/剪', group:1, teform:'切って' },
+  { masu:'減ります', kana:'へります', meaning:'減少', group:1, teform:'減って' },
+  { masu:'頑張ります', kana:'がんばります', meaning:'加油', group:1, teform:'頑張って' },
+  { masu:'曲がります', kana:'まがります', meaning:'彎曲/轉彎', group:1, teform:'曲がって' },
+  { masu:'座ります', kana:'すわります', meaning:'坐', group:1, teform:'座って' },
+  { masu:'終わります', kana:'おわります', meaning:'結束', group:1, teform:'終わって' },
+  { masu:'始まります', kana:'はじまります', meaning:'開始', group:1, teform:'始まって' },
+  { masu:'集まります', kana:'あつまります', meaning:'聚集', group:1, teform:'集まって' },
+  { masu:'売ります', kana:'うります', meaning:'賣', group:1, teform:'売って' },
+  { masu:'乗ります', kana:'のります', meaning:'搭乘', group:1, teform:'乗って' },
+  { masu:'降ります', kana:'ふります', meaning:'下(雨/雪)', group:1, teform:'降って' },
+  { masu:'送ります', kana:'おくります', meaning:'寄/送', group:1, teform:'送って' },
+  { masu:'怒ります', kana:'おこります', meaning:'生氣', group:1, teform:'怒って' },
+  { masu:'困ります', kana:'こまります', meaning:'困擾', group:1, teform:'困って' },
+  { masu:'残ります', kana:'のこります', meaning:'留下', group:1, teform:'残って' },
+  { masu:'渡ります', kana:'わたります', meaning:'渡過', group:1, teform:'渡って' },
+  { masu:'眠ります', kana:'ねむります', meaning:'睡', group:1, teform:'眠って' },
+  { masu:'謝ります', kana:'あやまります', meaning:'道歉', group:1, teform:'謝って' },
+  { masu:'語ります', kana:'かたります', meaning:'敘述', group:1, teform:'語って' },
+  { masu:'泊まります', kana:'とまります', meaning:'住宿', group:1, teform:'泊まって' },
+  { masu:'止まります', kana:'とまります', meaning:'停止', group:1, teform:'止まって' },
+  { masu:'触ります', kana:'さわります', meaning:'觸摸', group:1, teform:'触って' },
+  { masu:'振ります', kana:'ふります', meaning:'揮動/搖', group:1, teform:'振って' },
+  { masu:'折ります', kana:'おります', meaning:'折', group:1, teform:'折って' },
+  { masu:'直ります', kana:'なおります', meaning:'修好/治好', group:1, teform:'直って' },
+  { masu:'登ります', kana:'のぼります', meaning:'攀登', group:1, teform:'登って' },
+  { masu:'滑ります', kana:'すべります', meaning:'滑', group:1, teform:'滑って' },
+  { masu:'配ります', kana:'くばります', meaning:'分發', group:1, teform:'配って' },
+  { masu:'参ります', kana:'まいります', meaning:'去/來(謙讓)', group:1, teform:'参って' },
+  { masu:'断ります', kana:'ことわります', meaning:'拒絕', group:1, teform:'断って' },
+  { masu:'頼ります', kana:'たよります', meaning:'依賴', group:1, teform:'頼って' },
+  { masu:'守ります', kana:'まもります', meaning:'保護/遵守', group:1, teform:'守って' },
+  { masu:'戻ります', kana:'もどります', meaning:'返回', group:1, teform:'戻って' },
+  { masu:'迫ります', kana:'せまります', meaning:'逼近', group:1, teform:'迫って' },
+  { masu:'なります', kana:'なります', meaning:'變成', group:1, teform:'なって' },
+  { masu:'あります', kana:'あります', meaning:'(物)在/有', group:1, teform:'あって' },
+  { masu:'かかります', kana:'かかります', meaning:'花費(時間/錢)', group:1, teform:'かかって' },
+  { masu:'光ります', kana:'ひかります', meaning:'發光', group:1, teform:'光って' },
+  { masu:'喋ります', kana:'しゃべります', meaning:'聊天', group:1, teform:'喋って' },
+  { masu:'蹴ります', kana:'けります', meaning:'踢', group:1, teform:'蹴って' },
+  { masu:'散ります', kana:'ちります', meaning:'凋謝/散落', group:1, teform:'散って' },
+  { masu:'貼ります', kana:'はります', meaning:'貼', group:1, teform:'貼って' },
+  { masu:'限ります', kana:'かぎります', meaning:'限定', group:1, teform:'限って' },
+  { masu:'焦ります', kana:'あせります', meaning:'焦急', group:1, teform:'焦って' },
+  { masu:'練ります', kana:'ねります', meaning:'錘鍊', group:1, teform:'練って' },
+  { masu:'捻ります', kana:'ひねります', meaning:'扭轉', group:1, teform:'捻って' },
+  { masu:'探ります', kana:'さぐります', meaning:'探索', group:1, teform:'探って' },
+  { masu:'回ります', kana:'まわります', meaning:'旋轉', group:1, teform:'回って' },
+  { masu:'踊ります', kana:'おどります', meaning:'跳舞', group:1, teform:'踊って' },
+  { masu:'捕まります', kana:'つかまります', meaning:'被抓到', group:1, teform:'捕まって' },
+  { masu:'叱ります', kana:'しかります', meaning:'叱責', group:1, teform:'叱って' },
+  { masu:'祈ります', kana:'いのります', meaning:'祈禱', group:1, teform:'祈って' },
+  { masu:'撮ります', kana:'とります', meaning:'拍攝', group:1, teform:'撮って' },
+  { masu:'盛ります', kana:'もります', meaning:'盛裝', group:1, teform:'盛って' },
+  { masu:'当たります', kana:'あたります', meaning:'命中', group:1, teform:'当たって' },
+  { masu:'助かります', kana:'たすかります', meaning:'得救', group:1, teform:'助かって' },
+  { masu:'預かります', kana:'あずかります', meaning:'保管', group:1, teform:'預かって' },
+  { masu:'決まります', kana:'きまります', meaning:'決定', group:1, teform:'決まって' },
+  { masu:'見つかります', kana:'みつかります', meaning:'被發現', group:1, teform:'見つかって' },
+  { masu:'通ります', kana:'とおります', meaning:'通過', group:1, teform:'通って' },
+  { masu:'握ります', kana:'にぎります', meaning:'握', group:1, teform:'握って' },
+  { masu:'関わります', kana:'かかわります', meaning:'相關', group:1, teform:'関わって' },
+  { masu:'変わります', kana:'かわります', meaning:'改變', group:1, teform:'変わって' },
+  { masu:'足ります', kana:'たります', meaning:'足夠', group:2, teform:'足りて' }, // 注意：2類
+  { masu:'加わります', kana:'くわわります', meaning:'加入', group:1, teform:'加わって' },
+  { masu:'備わります', kana:'そなわります', meaning:'具備', group:1, teform:'備わって' },
+  { masu:'賜ります', kana:'たまわります', meaning:'蒙受賞賜', group:1, teform:'賜って' },
+  { masu:'異なります', kana:'ことなります', meaning:'不同', group:1, teform:'異なって' },
+  { masu:'被ります', kana:'かぶります', meaning:'戴(帽子)', group:1, teform:'被って' },
+  { masu:'滞ります', kana:'とどこおります', meaning:'停滯', group:1, teform:'滞って' },
+
+  // ぬ 結尾
+  { masu:'死にます', kana:'しにます', meaning:'死', group:1, teform:'死んで' },
+
+  // ぶ 結尾
+  { masu:'遊びます', kana:'あそびます', meaning:'玩', group:1, teform:'遊んで' },
+  { masu:'呼びます', kana:'よびます', meaning:'叫/呼喚', group:1, teform:'呼んで' },
+  { masu:'飛びます', kana:'とびます', meaning:'飛/跳', group:1, teform:'飛んで' },
+  { masu:'喜びます', kana:'よろこびます', meaning:'高興', group:1, teform:'喜んで' },
+  { masu:'運びます', kana:'はこびます', meaning:'搬運', group:1, teform:'運んで' },
+  { masu:'選びます', kana:'えらびます', meaning:'選擇', group:1, teform:'選んで' },
+  { masu:'結びます', kana:'むすびます', meaning:'繫/打結', group:1, teform:'結んで' },
+  { masu:'並びます', kana:'ならびます', meaning:'排列', group:1, teform:'並んで' },
+  { masu:'浮かびます', kana:'うかびます', meaning:'漂浮/浮現', group:1, teform:'浮かんで' },
+  { masu:'学びます', kana:'まなびます', meaning:'學習', group:1, teform:'学んで' },
+  { masu:'叫びます', kana:'さけびます', meaning:'喊叫', group:1, teform:'叫んで' },
+  { masu:'及びます', kana:'およびます', meaning:'及於', group:1, teform:'及んで' },
+  { masu:'転びます', kana:'ころびます', meaning:'跌倒', group:1, teform:'転んで' },
+  { masu:'忍びます', kana:'しのびます', meaning:'忍耐', group:1, teform:'忍んで' },
+
+  // む 結尾
+  { masu:'飲みます', kana:'のみます', meaning:'喝', group:1, teform:'飲んで' },
+  { masu:'読みます', kana:'よみます', meaning:'讀', group:1, teform:'読んで' },
+  { masu:'住みます', kana:'すみます', meaning:'居住', group:1, teform:'住んで' },
+  { masu:'休みます', kana:'やすみます', meaning:'休息', group:1, teform:'休んで' },
+  { masu:'頼みます', kana:'たのみます', meaning:'拜託', group:1, teform:'頼んで' },
+  { masu:'進みます', kana:'すすみます', meaning:'前進', group:1, teform:'進んで' },
+  { masu:'包みます', kana:'つつみます', meaning:'包裹', group:1, teform:'包んで' },
+  { masu:'畳みます', kana:'たたみます', meaning:'摺疊', group:1, teform:'畳んで' },
+  { masu:'望みます', kana:'のぞみます', meaning:'期望', group:1, teform:'望んで' },
+  { masu:'悩みます', kana:'なやみます', meaning:'煩惱', group:1, teform:'悩んで' },
+  { masu:'掴みます', kana:'つかみます', meaning:'抓握', group:1, teform:'掴んで' },
+  { masu:'踏みます', kana:'ふみます', meaning:'踩', group:1, teform:'踏んで' },
+  { masu:'噛みます', kana:'かみます', meaning:'咬', group:1, teform:'噛んで' },
+  { masu:'刻みます', kana:'きざみます', meaning:'切碎/雕刻', group:1, teform:'刻んで' },
+  { masu:'済みます', kana:'すみます', meaning:'結束/完成', group:1, teform:'済んで' },
+  { masu:'混みます', kana:'こみます', meaning:'擁擠', group:1, teform:'混んで' },
+  { masu:'盗みます', kana:'ぬすみます', meaning:'偷', group:1, teform:'盗んで' },
+  { masu:'沈みます', kana:'しずみます', meaning:'下沉', group:1, teform:'沈んで' },
+  { masu:'絡みます', kana:'からみます', meaning:'纏繞', group:1, teform:'絡んで' },
+  { masu:'歩みます', kana:'あゆみます', meaning:'行走', group:1, teform:'歩んで' },
+  { masu:'編みます', kana:'あみます', meaning:'編織', group:1, teform:'編んで' },
+  { masu:'弾みます', kana:'はずみます', meaning:'彈起', group:1, teform:'弾んで' },
+  { masu:'楽しみます', kana:'たのしみます', meaning:'享受', group:1, teform:'楽しんで' },
+  { masu:'悲しみます', kana:'かなしみます', meaning:'悲傷', group:1, teform:'悲しんで' },
+  { masu:'苦しみます', kana:'くるしみます', meaning:'痛苦', group:1, teform:'苦しんで' },
+  { masu:'積みます', kana:'つみます', meaning:'堆積', group:1, teform:'積んで' },
+  { masu:'挟みます', kana:'はさみます', meaning:'夾', group:1, teform:'挟んで' },
+  { masu:'膨らみます', kana:'ふくらみます', meaning:'膨脹', group:1, teform:'膨らんで' },
+  { masu:'恨みます', kana:'うらみます', meaning:'怨恨', group:1, teform:'恨んで' },
+  { masu:'染みます', kana:'しみます', meaning:'染/滲', group:1, teform:'染んで' },
+
+  // く 結尾
+  { masu:'書きます', kana:'かきます', meaning:'寫', group:1, teform:'書いて' },
+  { masu:'聞きます', kana:'ききます', meaning:'聽/問', group:1, teform:'聞いて' },
+  { masu:'歩きます', kana:'あるきます', meaning:'走路', group:1, teform:'歩いて' },
+  { masu:'行きます', kana:'いきます', meaning:'去（特殊→行って）', group:1, teform:'行って' },
+  { masu:'働きます', kana:'はたらきます', meaning:'工作', group:1, teform:'働いて' },
+  { masu:'着きます', kana:'つきます', meaning:'到達', group:1, teform:'着いて' },
+  { masu:'開きます', kana:'ひらきます', meaning:'打開', group:1, teform:'開いて' },
+  { masu:'泣きます', kana:'なきます', meaning:'哭', group:1, teform:'泣いて' },
+  { masu:'咲きます', kana:'さきます', meaning:'開花', group:1, teform:'咲いて' },
+  { masu:'焼きます', kana:'やきます', meaning:'烤/燒', group:1, teform:'焼いて' },
+  { masu:'弾きます', kana:'ひきます', meaning:'彈(樂器)', group:1, teform:'弾いて' },
+  { masu:'引きます', kana:'ひきます', meaning:'拉', group:1, teform:'引いて' },
+  { masu:'続きます', kana:'つづきます', meaning:'繼續', group:1, teform:'続いて' },
+  { masu:'抱きます', kana:'だきます', meaning:'擁抱', group:1, teform:'抱いて' },
+  { masu:'描きます', kana:'かきます', meaning:'畫', group:1, teform:'描いて' },
+  { masu:'招きます', kana:'まねきます', meaning:'招待', group:1, teform:'招いて' },
+  { masu:'省きます', kana:'はぶきます', meaning:'省略', group:1, teform:'省いて' },
+  { masu:'巻きます', kana:'まきます', meaning:'捲', group:1, teform:'巻いて' },
+  { masu:'届きます', kana:'とどきます', meaning:'送到', group:1, teform:'届いて' },
+  { masu:'渇きます', kana:'かわきます', meaning:'口渴', group:1, teform:'渇いて' },
+  { masu:'乾きます', kana:'かわきます', meaning:'乾燥', group:1, teform:'乾いて' },
+  { masu:'傾きます', kana:'かたむきます', meaning:'傾斜', group:1, teform:'傾いて' },
+  { masu:'気付きます', kana:'きづきます', meaning:'察覺', group:1, teform:'気付いて' },
+  { masu:'頷きます', kana:'うなずきます', meaning:'點頭', group:1, teform:'頷いて' },
+  { masu:'輝きます', kana:'かがやきます', meaning:'閃耀', group:1, teform:'輝いて' },
+  { masu:'驚きます', kana:'おどろきます', meaning:'驚訝', group:1, teform:'驚いて' },
+  { masu:'動きます', kana:'うごきます', meaning:'動', group:1, teform:'動いて' },
+  { masu:'響きます', kana:'ひびきます', meaning:'響起', group:1, teform:'響いて' },
+  { masu:'解きます', kana:'ときます', meaning:'解開', group:1, teform:'解いて' },
+  { masu:'就きます', kana:'つきます', meaning:'就(職)', group:1, teform:'就いて' },
+  { masu:'吐きます', kana:'はきます', meaning:'吐', group:1, teform:'吐いて' },
+  { masu:'鳴きます', kana:'なきます', meaning:'(動物)叫', group:1, teform:'鳴いて' },
+  { masu:'空きます', kana:'あきます', meaning:'空出', group:1, teform:'空いて' },
+  { masu:'退きます', kana:'しりぞきます', meaning:'退後', group:1, teform:'退いて' },
+
+  // ぐ 結尾
+  { masu:'泳ぎます', kana:'およぎます', meaning:'游泳', group:1, teform:'泳いで' },
+  { masu:'急ぎます', kana:'いそぎます', meaning:'趕快', group:1, teform:'急いで' },
+  { masu:'騒ぎます', kana:'さわぎます', meaning:'吵鬧', group:1, teform:'騒いで' },
+  { masu:'注ぎます', kana:'そそぎます', meaning:'倒入/注入', group:1, teform:'注いで' },
+  { masu:'嗅ぎます', kana:'かぎます', meaning:'聞(氣味)', group:1, teform:'嗅いで' },
+  { masu:'塞ぎます', kana:'ふさぎます', meaning:'堵塞', group:1, teform:'塞いで' },
+  { masu:'稼ぎます', kana:'かせぎます', meaning:'賺錢', group:1, teform:'稼いで' },
+  { masu:'担ぎます', kana:'かつぎます', meaning:'扛', group:1, teform:'担いで' },
+  { masu:'継ぎます', kana:'つぎます', meaning:'繼承', group:1, teform:'継いで' },
+  { masu:'防ぎます', kana:'ふせぎます', meaning:'防止', group:1, teform:'防いで' },
+  { masu:'繋ぎます', kana:'つなぎます', meaning:'連接', group:1, teform:'繋いで' },
+  { masu:'漕ぎます', kana:'こぎます', meaning:'划(船)', group:1, teform:'漕いで' },
+  { masu:'脱ぎます', kana:'ぬぎます', meaning:'脫', group:1, teform:'脱いで' },
+
+  // す 結尾
+  { masu:'話します', kana:'はなします', meaning:'說', group:1, teform:'話して' },
+  { masu:'貸します', kana:'かします', meaning:'借出', group:1, teform:'貸して' },
+  { masu:'消します', kana:'けします', meaning:'關掉/擦掉', group:1, teform:'消して' },
+  { masu:'返します', kana:'かえします', meaning:'歸還', group:1, teform:'返して' },
+  { masu:'出します', kana:'だします', meaning:'拿出/提交', group:1, teform:'出して' },
+  { masu:'押します', kana:'おします', meaning:'推/按', group:1, teform:'押して' },
+  { masu:'渡します', kana:'わたします', meaning:'交給', group:1, teform:'渡して' },
+  { masu:'直します', kana:'なおします', meaning:'修理/訂正', group:1, teform:'直して' },
+  { masu:'探します', kana:'さがします', meaning:'尋找', group:1, teform:'探して' },
+  { masu:'残します', kana:'のこします', meaning:'留下', group:1, teform:'残して' },
+  { masu:'通します', kana:'とおします', meaning:'使通過', group:1, teform:'通して' },
+  { masu:'回します', kana:'まわします', meaning:'旋轉(他)', group:1, teform:'回して' },
+  { masu:'移します', kana:'うつします', meaning:'移動/轉移', group:1, teform:'移して' },
+  { masu:'起こします', kana:'おこします', meaning:'叫醒/引起', group:1, teform:'起こして' },
+  { masu:'倒します', kana:'たおします', meaning:'弄倒', group:1, teform:'倒して' },
+  { masu:'足します', kana:'たします', meaning:'加/補', group:1, teform:'足して' },
+  { masu:'写します', kana:'うつします', meaning:'抄寫/拍照', group:1, teform:'写して' },
+  { masu:'冷やします', kana:'ひやします', meaning:'冰鎮', group:1, teform:'冷やして' },
+  { masu:'指します', kana:'さします', meaning:'指', group:1, teform:'指して' },
+  { masu:'刺します', kana:'さします', meaning:'刺', group:1, teform:'刺して' },
+  { masu:'試します', kana:'ためします', meaning:'嘗試', group:1, teform:'試して' },
+  { masu:'潰します', kana:'つぶします', meaning:'壓扁', group:1, teform:'潰して' },
+  { masu:'飛ばします', kana:'とばします', meaning:'使飛', group:1, teform:'飛ばして' },
+  { masu:'壊します', kana:'こわします', meaning:'弄壞', group:1, teform:'壊して' },
+  { masu:'殺します', kana:'ころします', meaning:'殺', group:1, teform:'殺して' },
+  { masu:'外します', kana:'はずします', meaning:'拿下', group:1, teform:'外して' },
+  { masu:'伸ばします', kana:'のばします', meaning:'伸長', group:1, teform:'伸ばして' },
+  { masu:'冷まします', kana:'さまします', meaning:'冷卻', group:1, teform:'冷まして' },
+  { masu:'済まします', kana:'すまします', meaning:'解決', group:1, teform:'済まして' },
+  { masu:'晒します', kana:'さらします', meaning:'暴露', group:1, teform:'晒して' },
+  { masu:'照らします', kana:'てらします', meaning:'照亮', group:1, teform:'照らして' },
+  { masu:'乾かします', kana:'かわかします', meaning:'弄乾', group:1, teform:'乾かして' },
+  { masu:'動かします', kana:'うごかします', meaning:'移動(他)', group:1, teform:'動かして' },
+  { masu:'思い出します', kana:'おもいだします', meaning:'想起', group:1, teform:'思い出して' },
+  { masu:'取り出します', kana:'とりだします', meaning:'取出', group:1, teform:'取り出して' },
+  { masu:'繰り返します', kana:'くりかえします', meaning:'反覆', group:1, teform:'繰り返して' },
+  { masu:'申します', kana:'もうします', meaning:'說(謙讓)', group:1, teform:'申して' },
+  { masu:'浸します', kana:'ひたします', meaning:'浸泡', group:1, teform:'浸して' },
+  { masu:'溶かします', kana:'とかします', meaning:'溶解', group:1, teform:'溶かして' },
+  { masu:'増します', kana:'ますます', meaning:'增加', group:1, teform:'増して' },
+  { masu:'満たします', kana:'みたします', meaning:'充滿', group:1, teform:'満たして' },
+  { masu:'目指します', kana:'めざします', meaning:'以…為目標', group:1, teform:'目指して' },
+  { masu:'示します', kana:'しめします', meaning:'表示', group:1, teform:'示して' },
+  { masu:'暮らします', kana:'くらします', meaning:'生活', group:1, teform:'暮らして' },
+  { masu:'なくします', kana:'なくします', meaning:'弄丟', group:1, teform:'なくして' },
+  { masu:'足らします', kana:'たらします', meaning:'使夠', group:1, teform:'足らして' },
+  { masu:'渡します', kana:'わたします', meaning:'交付', group:1, teform:'渡して' },
+
+  /* ===== 2 類（一段）===== */
+  { masu:'食べます', kana:'たべます', meaning:'吃', group:2, teform:'食べて' },
+  { masu:'見ます', kana:'みます', meaning:'看', group:2, teform:'見て' },
+  { masu:'寝ます', kana:'ねます', meaning:'睡', group:2, teform:'寝て' },
+  { masu:'起きます', kana:'おきます', meaning:'起床', group:2, teform:'起きて' },
+  { masu:'教えます', kana:'おしえます', meaning:'教', group:2, teform:'教えて' },
+  { masu:'開けます', kana:'あけます', meaning:'打開', group:2, teform:'開けて' },
+  { masu:'閉めます', kana:'しめます', meaning:'關', group:2, teform:'閉めて' },
+  { masu:'覚えます', kana:'おぼえます', meaning:'記住', group:2, teform:'覚えて' },
+  { masu:'降ります', kana:'おります', meaning:'下車/下樓', group:2, teform:'降りて' },
+  { masu:'借ります', kana:'かります', meaning:'借入', group:2, teform:'借りて' },
+  { masu:'着ます', kana:'きます', meaning:'穿', group:2, teform:'着て' },
+  { masu:'います', kana:'います', meaning:'(人/動物)在', group:2, teform:'いて' },
+  { masu:'できます', kana:'できます', meaning:'會/完成', group:2, teform:'できて' },
+  { masu:'答えます', kana:'こたえます', meaning:'回答', group:2, teform:'答えて' },
+  { masu:'出ます', kana:'でます', meaning:'出去/出現', group:2, teform:'出て' },
+  { masu:'入れます', kana:'いれます', meaning:'放入', group:2, teform:'入れて' },
+  { masu:'考えます', kana:'かんがえます', meaning:'思考', group:2, teform:'考えて' },
+  { masu:'忘れます', kana:'わすれます', meaning:'忘記', group:2, teform:'忘れて' },
+  { masu:'調べます', kana:'しらべます', meaning:'調查', group:2, teform:'調べて' },
+  { masu:'止めます', kana:'とめます', meaning:'停止(他)', group:2, teform:'止めて' },
+  { masu:'始めます', kana:'はじめます', meaning:'開始(他)', group:2, teform:'始めて' },
+  { masu:'続けます', kana:'つづけます', meaning:'繼續(他)', group:2, teform:'続けて' },
+  { masu:'勤めます', kana:'つとめます', meaning:'任職', group:2, teform:'勤めて' },
+  { masu:'疲れます', kana:'つかれます', meaning:'疲倦', group:2, teform:'疲れて' },
+  { masu:'生まれます', kana:'うまれます', meaning:'出生', group:2, teform:'生まれて' },
+  { masu:'かけます', kana:'かけます', meaning:'打(電話)/掛', group:2, teform:'かけて' },
+  { masu:'別れます', kana:'わかれます', meaning:'分別', group:2, teform:'別れて' },
+  { masu:'慣れます', kana:'なれます', meaning:'習慣', group:2, teform:'慣れて' },
+  { masu:'変えます', kana:'かえます', meaning:'改變', group:2, teform:'変えて' },
+  { masu:'集めます', kana:'あつめます', meaning:'收集', group:2, teform:'集めて' },
+  { masu:'捨てます', kana:'すてます', meaning:'丟棄', group:2, teform:'捨てて' },
+  { masu:'比べます', kana:'くらべます', meaning:'比較', group:2, teform:'比べて' },
+  { masu:'育てます', kana:'そだてます', meaning:'養育', group:2, teform:'育てて' },
+  { masu:'押さえます', kana:'おさえます', meaning:'壓住', group:2, teform:'押さえて' },
+  { masu:'与えます', kana:'あたえます', meaning:'給予', group:2, teform:'与えて' },
+  { masu:'終えます', kana:'おえます', meaning:'結束(他)', group:2, teform:'終えて' },
+  { masu:'超えます', kana:'こえます', meaning:'超過', group:2, teform:'超えて' },
+  { masu:'越えます', kana:'こえます', meaning:'越過', group:2, teform:'越えて' },
+  { masu:'迎えます', kana:'むかえます', meaning:'迎接', group:2, teform:'迎えて' },
+  { masu:'数えます', kana:'かぞえます', meaning:'數', group:2, teform:'数えて' },
+  { masu:'鍛えます', kana:'きたえます', meaning:'鍛鍊', group:2, teform:'鍛えて' },
+  { masu:'逃げます', kana:'にげます', meaning:'逃跑', group:2, teform:'逃げて' },
+  { masu:'投げます', kana:'なげます', meaning:'投擲', group:2, teform:'投げて' },
+  { masu:'曲げます', kana:'まげます', meaning:'彎折(他)', group:2, teform:'曲げて' },
+  { masu:'上げます', kana:'あげます', meaning:'給/舉起', group:2, teform:'上げて' },
+  { masu:'下げます', kana:'さげます', meaning:'降低', group:2, teform:'下げて' },
+  { masu:'伝えます', kana:'つたえます', meaning:'傳達', group:2, teform:'伝えて' },
+  { masu:'消えます', kana:'きえます', meaning:'消失', group:2, teform:'消えて' },
+  { masu:'控えます', kana:'ひかえます', meaning:'克制', group:2, teform:'控えて' },
+  { masu:'耐えます', kana:'たえます', meaning:'忍耐', group:2, teform:'耐えて' },
+  { masu:'溶けます', kana:'とけます', meaning:'融化', group:2, teform:'溶けて' },
+  { masu:'分けます', kana:'わけます', meaning:'分開', group:2, teform:'分けて' },
+  { masu:'負けます', kana:'まけます', meaning:'輸', group:2, teform:'負けて' },
+  { masu:'避けます', kana:'さけます', meaning:'避開', group:2, teform:'避けて' },
+  { masu:'助けます', kana:'たすけます', meaning:'幫助', group:2, teform:'助けて' },
+  { masu:'甘えます', kana:'あまえます', meaning:'撒嬌', group:2, teform:'甘えて' },
+  { masu:'見えます', kana:'みえます', meaning:'看得見', group:2, teform:'見えて' },
+  { masu:'抱えます', kana:'かかえます', meaning:'抱著', group:2, teform:'抱えて' },
+  { masu:'構えます', kana:'かまえます', meaning:'擺姿勢', group:2, teform:'構えて' },
+  { masu:'褒めます', kana:'ほめます', meaning:'稱讚', group:2, teform:'褒めて' },
+  { masu:'求めます', kana:'もとめます', meaning:'要求', group:2, teform:'求めて' },
+  { masu:'見つけます', kana:'みつけます', meaning:'找到', group:2, teform:'見つけて' },
+  { masu:'勧めます', kana:'すすめます', meaning:'建議/推薦', group:2, teform:'勧めて' },
+  { masu:'決めます', kana:'きめます', meaning:'決定', group:2, teform:'決めて' },
+  { masu:'締めます', kana:'しめます', meaning:'緊固/繫', group:2, teform:'締めて' },
+  { masu:'認めます', kana:'みとめます', meaning:'承認', group:2, teform:'認めて' },
+  { masu:'辞めます', kana:'やめます', meaning:'辭職/停止', group:2, teform:'辞めて' },
+  { masu:'諦めます', kana:'あきらめます', meaning:'放棄', group:2, teform:'諦めて' },
+  { masu:'冷めます', kana:'さめます', meaning:'變冷', group:2, teform:'冷めて' },
+  { masu:'詰めます', kana:'つめます', meaning:'填塞', group:2, teform:'詰めて' },
+  { masu:'埋めます', kana:'うめます', meaning:'填埋', group:2, teform:'埋めて' },
+  { masu:'慰めます', kana:'なぐさめます', meaning:'安慰', group:2, teform:'慰めて' },
+  { masu:'まとめます', kana:'まとめます', meaning:'彙整', group:2, teform:'まとめて' },
+  { masu:'染めます', kana:'そめます', meaning:'染色', group:2, teform:'染めて' },
+  { masu:'広めます', kana:'ひろめます', meaning:'擴大', group:2, teform:'広めて' },
+  { masu:'備えます', kana:'そなえます', meaning:'準備', group:2, teform:'備えて' },
+  { masu:'加えます', kana:'くわえます', meaning:'加上', group:2, teform:'加えて' },
+  { masu:'強めます', kana:'つよめます', meaning:'加強', group:2, teform:'強めて' },
+  { masu:'弱めます', kana:'よわめます', meaning:'減弱', group:2, teform:'弱めて' },
+  { masu:'早めます', kana:'はやめます', meaning:'提前', group:2, teform:'早めて' },
+  { masu:'高めます', kana:'たかめます', meaning:'提高', group:2, teform:'高めて' },
+  { masu:'深めます', kana:'ふかめます', meaning:'加深', group:2, teform:'深めて' },
+  { masu:'生きます', kana:'いきます', meaning:'活/生活', group:2, teform:'生きて' },
+  { masu:'落ちます', kana:'おちます', meaning:'掉落', group:2, teform:'落ちて' },
+  { masu:'過ぎます', kana:'すぎます', meaning:'超過/經過', group:2, teform:'過ぎて' },
+  { masu:'信じます', kana:'しんじます', meaning:'相信', group:2, teform:'信じて' },
+  { masu:'閉じます', kana:'とじます', meaning:'關閉', group:2, teform:'閉じて' },
+  { masu:'命じます', kana:'めいじます', meaning:'命令', group:2, teform:'命じて' },
+  { masu:'感じます', kana:'かんじます', meaning:'感覺', group:2, teform:'感じて' },
+  { masu:'応じます', kana:'おうじます', meaning:'回應', group:2, teform:'応じて' },
+  { masu:'通じます', kana:'つうじます', meaning:'通曉', group:2, teform:'通じて' },
+  { masu:'生じます', kana:'しょうじます', meaning:'產生', group:2, teform:'生じて' },
+  { masu:'演じます', kana:'えんじます', meaning:'扮演', group:2, teform:'演じて' },
+  { masu:'混じます', kana:'まじます', meaning:'混合', group:2, teform:'混じて' },
+  { masu:'浴びます', kana:'あびます', meaning:'淋浴/沐浴', group:2, teform:'浴びて' },
+  { masu:'伸びます', kana:'のびます', meaning:'延長', group:2, teform:'伸びて' },
+  { masu:'延びます', kana:'のびます', meaning:'延遲', group:2, teform:'延びて' },
+  { masu:'錆びます', kana:'さびます', meaning:'生鏽', group:2, teform:'錆びて' },
+  { masu:'滅びます', kana:'ほろびます', meaning:'滅亡', group:2, teform:'滅びて' },
+  { masu:'帯びます', kana:'おびます', meaning:'帶有', group:2, teform:'帯びて' },
+  { masu:'詫びます', kana:'わびます', meaning:'道歉', group:2, teform:'詫びて' },
+  { masu:'似ます', kana:'にます', meaning:'相似', group:2, teform:'似て' },
+  { masu:'煮ます', kana:'にます', meaning:'煮', group:2, teform:'煮て' },
+  { masu:'溢れます', kana:'あふれます', meaning:'滿溢', group:2, teform:'溢れて' },
+  { masu:'売れます', kana:'うれます', meaning:'暢銷', group:2, teform:'売れて' },
+  { masu:'暮れます', kana:'くれます', meaning:'天黑', group:2, teform:'暮れて' },
+  { masu:'倒れます', kana:'たおれます', meaning:'倒下', group:2, teform:'倒れて' },
+  { masu:'流れます', kana:'ながれます', meaning:'流動', group:2, teform:'流れて' },
+  { masu:'離れます', kana:'はなれます', meaning:'分離', group:2, teform:'離れて' },
+  { masu:'触れます', kana:'ふれます', meaning:'接觸', group:2, teform:'触れて' },
+  { masu:'隠れます', kana:'かくれます', meaning:'躲藏', group:2, teform:'隠れて' },
+  { masu:'破れます', kana:'やぶれます', meaning:'破掉', group:2, teform:'破れて' },
+  { masu:'漏れます', kana:'もれます', meaning:'漏出', group:2, teform:'漏れて' },
+  { masu:'揺れます', kana:'ゆれます', meaning:'搖晃', group:2, teform:'揺れて' },
+  { masu:'晴れます', kana:'はれます', meaning:'放晴', group:2, teform:'晴れて' },
+  { masu:'乱れます', kana:'みだれます', meaning:'紊亂', group:2, teform:'乱れて' },
+  { masu:'崩れます', kana:'くずれます', meaning:'崩塌', group:2, teform:'崩れて' },
+  { masu:'憧れます', kana:'あこがれます', meaning:'憧憬', group:2, teform:'憧れて' },
+  { masu:'現れます', kana:'あらわれます', meaning:'出現', group:2, teform:'現れて' },
+  { masu:'外れます', kana:'はずれます', meaning:'脫落/落空', group:2, teform:'外れて' },
+  { masu:'逃れます', kana:'のがれます', meaning:'逃脫', group:2, teform:'逃れて' },
+  { masu:'遅れます', kana:'おくれます', meaning:'遲到', group:2, teform:'遅れて' },
+  { masu:'枯れます', kana:'かれます', meaning:'枯萎', group:2, teform:'枯れて' },
+  { masu:'切れます', kana:'きれます', meaning:'斷/切斷', group:2, teform:'切れて' },
+  { masu:'優れます', kana:'すぐれます', meaning:'優秀', group:2, teform:'優れて' },
+  { masu:'擦れます', kana:'すれます', meaning:'磨擦', group:2, teform:'擦れて' },
+  { masu:'汚れます', kana:'よごれます', meaning:'弄髒', group:2, teform:'汚れて' },
+  { masu:'訪れます', kana:'おとずれます', meaning:'造訪', group:2, teform:'訪れて' },
+  { masu:'別れます', kana:'わかれます', meaning:'分手', group:2, teform:'別れて' },
+  { masu:'見せます', kana:'みせます', meaning:'給看', group:2, teform:'見せて' },
+  { masu:'載せます', kana:'のせます', meaning:'刊載', group:2, teform:'載せて' },
+  { masu:'預けます', kana:'あずけます', meaning:'寄放', group:2, teform:'預けて' },
+  { masu:'貯めます', kana:'ためます', meaning:'存', group:2, teform:'貯めて' },
+  { masu:'沈めます', kana:'しずめます', meaning:'使下沉', group:2, teform:'沈めて' },
+  { masu:'揃えます', kana:'そろえます', meaning:'湊齊', group:2, teform:'揃えて' },
+  { masu:'混ぜます', kana:'まぜます', meaning:'混合', group:2, teform:'混ぜて' },
+  { masu:'連れます', kana:'つれます', meaning:'帶(人)', group:2, teform:'連れて' },
+  { masu:'立てます', kana:'たてます', meaning:'立起', group:2, teform:'立てて' },
+  { masu:'建てます', kana:'たてます', meaning:'建造', group:2, teform:'建てて' },
+  { masu:'当てます', kana:'あてます', meaning:'猜中', group:2, teform:'当てて' },
+  { masu:'付けます', kana:'つけます', meaning:'附加/開(燈)', group:2, teform:'付けて' },
+  { masu:'変えます', kana:'かえます', meaning:'改變', group:2, teform:'変えて' },
+  { masu:'替えます', kana:'かえます', meaning:'替換', group:2, teform:'替えて' },
+  { masu:'数えます', kana:'かぞえます', meaning:'計算數目', group:2, teform:'数えて' },
+  { masu:'拵えます', kana:'こしらえます', meaning:'製作', group:2, teform:'拵えて' },
+  { masu:'迎えます', kana:'むかえます', meaning:'迎接', group:2, teform:'迎えて' },
+  { masu:'済ませます', kana:'すませます', meaning:'解決', group:2, teform:'済ませて' },
+  { masu:'頂きます', kana:'いただきます', meaning:'領受/吃(謙讓)', group:1, teform:'頂いて' }, // 注意: 1類!
+
+  /* ===== 3 類（不規則）===== */
+  { masu:'します', kana:'します', meaning:'做', group:3, teform:'して' },
+  { masu:'来ます', kana:'きます', meaning:'來', group:3, teform:'来て' },
+  { masu:'勉強します', kana:'べんきょうします', meaning:'學習', group:3, teform:'勉強して' },
+  { masu:'運動します', kana:'うんどうします', meaning:'運動', group:3, teform:'運動して' },
+  { masu:'料理します', kana:'りょうりします', meaning:'做菜', group:3, teform:'料理して' },
+  { masu:'掃除します', kana:'そうじします', meaning:'打掃', group:3, teform:'掃除して' },
+  { masu:'洗濯します', kana:'せんたくします', meaning:'洗衣', group:3, teform:'洗濯して' },
+  { masu:'買い物します', kana:'かいものします', meaning:'購物', group:3, teform:'買い物して' },
+  { masu:'散歩します', kana:'さんぽします', meaning:'散步', group:3, teform:'散歩して' },
+  { masu:'結婚します', kana:'けっこんします', meaning:'結婚', group:3, teform:'結婚して' },
+  { masu:'留学します', kana:'りゅうがくします', meaning:'留學', group:3, teform:'留学して' },
+  { masu:'仕事します', kana:'しごとします', meaning:'工作', group:3, teform:'仕事して' },
+  { masu:'連絡します', kana:'れんらくします', meaning:'聯絡', group:3, teform:'連絡して' },
+  { masu:'案内します', kana:'あんないします', meaning:'帶路', group:3, teform:'案内して' },
+  { masu:'紹介します', kana:'しょうかいします', meaning:'介紹', group:3, teform:'紹介して' },
+  { masu:'質問します', kana:'しつもんします', meaning:'發問', group:3, teform:'質問して' },
+  { masu:'説明します', kana:'せつめいします', meaning:'說明', group:3, teform:'説明して' },
+  { masu:'招待します', kana:'しょうたいします', meaning:'招待', group:3, teform:'招待して' },
+  { masu:'準備します', kana:'じゅんびします', meaning:'準備', group:3, teform:'準備して' },
+  { masu:'予約します', kana:'よやくします', meaning:'預約', group:3, teform:'予約して' },
+  { masu:'電話します', kana:'でんわします', meaning:'打電話', group:3, teform:'電話して' },
+  { masu:'練習します', kana:'れんしゅうします', meaning:'練習', group:3, teform:'練習して' },
+  { masu:'旅行します', kana:'りょこうします', meaning:'旅行', group:3, teform:'旅行して' },
+  { masu:'卒業します', kana:'そつぎょうします', meaning:'畢業', group:3, teform:'卒業して' },
+  { masu:'入学します', kana:'にゅうがくします', meaning:'入學', group:3, teform:'入学して' },
+  { masu:'入院します', kana:'にゅういんします', meaning:'住院', group:3, teform:'入院して' },
+  { masu:'退院します', kana:'たいいんします', meaning:'出院', group:3, teform:'退院して' },
+  { masu:'相談します', kana:'そうだんします', meaning:'商量', group:3, teform:'相談して' },
+  { masu:'応援します', kana:'おうえんします', meaning:'支持/加油', group:3, teform:'応援して' },
+  { masu:'心配します', kana:'しんぱいします', meaning:'擔心', group:3, teform:'心配して' },
+  { masu:'約束します', kana:'やくそくします', meaning:'約定', group:3, teform:'約束して' },
+  { masu:'発音します', kana:'はつおんします', meaning:'發音', group:3, teform:'発音して' },
+  { masu:'発表します', kana:'はっぴょうします', meaning:'發表', group:3, teform:'発表して' },
+  { masu:'出席します', kana:'しゅっせきします', meaning:'出席', group:3, teform:'出席して' },
+  { masu:'出発します', kana:'しゅっぱつします', meaning:'出發', group:3, teform:'出発して' },
+  { masu:'到着します', kana:'とうちゃくします', meaning:'抵達', group:3, teform:'到着して' },
+  { masu:'出張します', kana:'しゅっちょうします', meaning:'出差', group:3, teform:'出張して' },
+  { masu:'失敗します', kana:'しっぱいします', meaning:'失敗', group:3, teform:'失敗して' },
+  { masu:'成功します', kana:'せいこうします', meaning:'成功', group:3, teform:'成功して' },
+  { masu:'経験します', kana:'けいけんします', meaning:'經驗', group:3, teform:'経験して' },
+  { masu:'反対します', kana:'はんたいします', meaning:'反對', group:3, teform:'反対して' },
+  { masu:'賛成します', kana:'さんせいします', meaning:'贊成', group:3, teform:'賛成して' },
+  { masu:'確認します', kana:'かくにんします', meaning:'確認', group:3, teform:'確認して' },
+  { masu:'注意します', kana:'ちゅういします', meaning:'注意', group:3, teform:'注意して' },
+  { masu:'決心します', kana:'けっしんします', meaning:'決心', group:3, teform:'決心して' },
+  { masu:'挑戦します', kana:'ちょうせんします', meaning:'挑戰', group:3, teform:'挑戦して' },
+  { masu:'注文します', kana:'ちゅうもんします', meaning:'點餐/訂購', group:3, teform:'注文して' },
+  { masu:'期待します', kana:'きたいします', meaning:'期待', group:3, teform:'期待して' },
+  { masu:'安心します', kana:'あんしんします', meaning:'安心', group:3, teform:'安心して' },
+  { masu:'緊張します', kana:'きんちょうします', meaning:'緊張', group:3, teform:'緊張して' },
+  { masu:'感動します', kana:'かんどうします', meaning:'感動', group:3, teform:'感動して' },
+  { masu:'興奮します', kana:'こうふんします', meaning:'興奮', group:3, teform:'興奮して' },
+  { masu:'尊敬します', kana:'そんけいします', meaning:'尊敬', group:3, teform:'尊敬して' },
+  { masu:'信用します', kana:'しんようします', meaning:'信任', group:3, teform:'信用して' },
+  { masu:'無視します', kana:'むしします', meaning:'無視', group:3, teform:'無視して' },
+  { masu:'信頼します', kana:'しんらいします', meaning:'信賴', group:3, teform:'信頼して' },
+  { masu:'批判します', kana:'ひはんします', meaning:'批評', group:3, teform:'批判して' },
+  { masu:'指導します', kana:'しどうします', meaning:'指導', group:3, teform:'指導して' },
+  { masu:'教育します', kana:'きょういくします', meaning:'教育', group:3, teform:'教育して' },
+  { masu:'研究します', kana:'けんきゅうします', meaning:'研究', group:3, teform:'研究して' },
+  { masu:'調査します', kana:'ちょうさします', meaning:'調查', group:3, teform:'調査して' },
+  { masu:'訓練します', kana:'くんれんします', meaning:'訓練', group:3, teform:'訓練して' },
+  { masu:'報告します', kana:'ほうこくします', meaning:'報告', group:3, teform:'報告して' },
+  { masu:'翻訳します', kana:'ほんやくします', meaning:'翻譯', group:3, teform:'翻訳して' },
+  { masu:'記録します', kana:'きろくします', meaning:'記錄', group:3, teform:'記録して' },
+  { masu:'記憶します', kana:'きおくします', meaning:'記憶', group:3, teform:'記憶して' },
+  { masu:'診察します', kana:'しんさつします', meaning:'看診', group:3, teform:'診察して' },
+  { masu:'治療します', kana:'ちりょうします', meaning:'治療', group:3, teform:'治療して' },
+  { masu:'利用します', kana:'りようします', meaning:'利用', group:3, teform:'利用して' },
+  { masu:'使用します', kana:'しようします', meaning:'使用', group:3, teform:'使用して' },
+  { masu:'管理します', kana:'かんりします', meaning:'管理', group:3, teform:'管理して' },
+  { masu:'運転します', kana:'うんてんします', meaning:'駕駛', group:3, teform:'運転して' },
+  { masu:'操作します', kana:'そうさします', meaning:'操作', group:3, teform:'操作して' },
+  { masu:'整理します', kana:'せいりします', meaning:'整理', group:3, teform:'整理して' },
+  { masu:'修理します', kana:'しゅうりします', meaning:'修理', group:3, teform:'修理して' },
+  { masu:'解決します', kana:'かいけつします', meaning:'解決', group:3, teform:'解決して' },
+  { masu:'保存します', kana:'ほぞんします', meaning:'保存', group:3, teform:'保存して' },
+  { masu:'保護します', kana:'ほごします', meaning:'保護', group:3, teform:'保護して' },
+  { masu:'比較します', kana:'ひかくします', meaning:'比較', group:3, teform:'比較して' },
+  { masu:'区別します', kana:'くべつします', meaning:'區別', group:3, teform:'区別して' },
+  { masu:'分類します', kana:'ぶんるいします', meaning:'分類', group:3, teform:'分類して' },
+  { masu:'分析します', kana:'ぶんせきします', meaning:'分析', group:3, teform:'分析して' },
+  { masu:'計算します', kana:'けいさんします', meaning:'計算', group:3, teform:'計算して' },
+  { masu:'評価します', kana:'ひょうかします', meaning:'評價', group:3, teform:'評価して' },
+  { masu:'判断します', kana:'はんだんします', meaning:'判斷', group:3, teform:'判断して' },
+  { masu:'想像します', kana:'そうぞうします', meaning:'想像', group:3, teform:'想像して' },
+  { masu:'観察します', kana:'かんさつします', meaning:'觀察', group:3, teform:'観察して' },
+  { masu:'観光します', kana:'かんこうします', meaning:'觀光', group:3, teform:'観光して' },
+  { masu:'参加します', kana:'さんかします', meaning:'參加', group:3, teform:'参加して' },
+  { masu:'参考にします', kana:'さんこうにします', meaning:'參考', group:3, teform:'参考にして' },
+  { masu:'行動します', kana:'こうどうします', meaning:'行動', group:3, teform:'行動して' },
+  { masu:'努力します', kana:'どりょくします', meaning:'努力', group:3, teform:'努力して' },
+  { masu:'集中します', kana:'しゅうちゅうします', meaning:'集中', group:3, teform:'集中して' },
+  { masu:'意識します', kana:'いしきします', meaning:'意識到', group:3, teform:'意識して' },
+  { masu:'実行します', kana:'じっこうします', meaning:'執行', group:3, teform:'実行して' },
+  { masu:'実現します', kana:'じつげんします', meaning:'實現', group:3, teform:'実現して' },
+  { masu:'活用します', kana:'かつようします', meaning:'活用', group:3, teform:'活用して' },
+  { masu:'活躍します', kana:'かつやくします', meaning:'活躍', group:3, teform:'活躍して' },
+  { masu:'生産します', kana:'せいさんします', meaning:'生產', group:3, teform:'生産して' },
+  { masu:'輸入します', kana:'ゆにゅうします', meaning:'進口', group:3, teform:'輸入して' },
+  { masu:'輸出します', kana:'ゆしゅつします', meaning:'出口', group:3, teform:'輸出して' },
+  { masu:'販売します', kana:'はんばいします', meaning:'販賣', group:3, teform:'販売して' },
+  { masu:'購入します', kana:'こうにゅうします', meaning:'購入', group:3, teform:'購入して' },
+  { masu:'契約します', kana:'けいやくします', meaning:'簽約', group:3, teform:'契約して' },
+  { masu:'完成します', kana:'かんせいします', meaning:'完成', group:3, teform:'完成して' },
+  { masu:'完了します', kana:'かんりょうします', meaning:'完成', group:3, teform:'完了して' },
+  { masu:'継続します', kana:'けいぞくします', meaning:'繼續', group:3, teform:'継続して' },
+  { masu:'変更します', kana:'へんこうします', meaning:'變更', group:3, teform:'変更して' },
+  { masu:'協力します', kana:'きょうりょくします', meaning:'合作', group:3, teform:'協力して' },
+  { masu:'感謝します', kana:'かんしゃします', meaning:'感謝', group:3, teform:'感謝して' },
+  { masu:'同意します', kana:'どういします', meaning:'同意', group:3, teform:'同意して' },
+  { masu:'注目します', kana:'ちゅうもくします', meaning:'注目', group:3, teform:'注目して' },
+  { masu:'応募します', kana:'おうぼします', meaning:'報名', group:3, teform:'応募して' },
+  { masu:'応答します', kana:'おうとうします', meaning:'應答', group:3, teform:'応答して' },
+  { masu:'対応します', kana:'たいおうします', meaning:'對應', group:3, teform:'対応して' },
+  { masu:'予想します', kana:'よそうします', meaning:'預想', group:3, teform:'予想して' },
+  { masu:'予測します', kana:'よそくします', meaning:'預測', group:3, teform:'予測して' },
+  { masu:'予定します', kana:'よていします', meaning:'預定', group:3, teform:'予定して' },
+  { masu:'検索します', kana:'けんさくします', meaning:'搜尋', group:3, teform:'検索して' },
+  { masu:'検討します', kana:'けんとうします', meaning:'檢討', group:3, teform:'検討して' },
+  { masu:'確保します', kana:'かくほします', meaning:'確保', group:3, teform:'確保して' },
+  { masu:'検査します', kana:'けんさします', meaning:'檢查', group:3, teform:'検査して' },
+  { masu:'希望します', kana:'きぼうします', meaning:'希望', group:3, teform:'希望して' },
+  { masu:'要求します', kana:'ようきゅうします', meaning:'要求', group:3, teform:'要求して' },
+  { masu:'要請します', kana:'ようせいします', meaning:'請求', group:3, teform:'要請して' },
+  { masu:'請求します', kana:'せいきゅうします', meaning:'索取', group:3, teform:'請求して' },
+  { masu:'承認します', kana:'しょうにんします', meaning:'承認', group:3, teform:'承認して' },
+  { masu:'禁止します', kana:'きんしします', meaning:'禁止', group:3, teform:'禁止して' },
+  { masu:'許可します', kana:'きょかします', meaning:'許可', group:3, teform:'許可して' },
+  { masu:'採用します', kana:'さいようします', meaning:'錄用', group:3, teform:'採用して' },
+  { masu:'発明します', kana:'はつめいします', meaning:'發明', group:3, teform:'発明して' },
+  { masu:'発見します', kana:'はっけんします', meaning:'發現', group:3, teform:'発見して' },
+  { masu:'発達します', kana:'はったつします', meaning:'發達', group:3, teform:'発達して' },
+  { masu:'発展します', kana:'はってんします', meaning:'發展', group:3, teform:'発展して' },
+  { masu:'発生します', kana:'はっせいします', meaning:'發生', group:3, teform:'発生して' },
+  { masu:'投資します', kana:'とうしします', meaning:'投資', group:3, teform:'投資して' },
+  { masu:'安定します', kana:'あんていします', meaning:'穩定', group:3, teform:'安定して' }
+];
+
+/* ========== API 層 ========== */
+const CURRENT_USER_KEY = 'tekei_current_user_v4';
+let currentUser = null; // { name, firstChallenge, correctCount, totalCount, wrongLog }
+
+async function apiCall(path, options = {}) {
+  try {
+    const r = await fetch(path, {
+      ...options,
+      headers: { 'Content-Type': 'application/json; charset=utf-8', ...(options.headers||{}) }
+    });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  } catch (e) {
+    return { ok: false, status: 0, data: { error: 'network' } };
+  }
+}
+
+function getCurrentUserName() {
+  // 從 currentUser 或 localStorage 取得名字（不含 PIN）
+  if (currentUser && currentUser.name) return currentUser.name;
+  const cred = getSavedCredentialsRaw();
+  return cred ? cred.name : '';
+}
+function getSavedCredentialsRaw() {
+  try {
+    const raw = localStorage.getItem(CURRENT_USER_KEY);
+    if (!raw) return null;
+    if (!raw.startsWith('{')) return null;
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+function getUser() { return currentUser; }
+function loadWrongLog() { return (currentUser && currentUser.wrongLog) || {}; }
+
+/* ========== 登入 / 登出 ========== */
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  if (!el) return;
+  if (msg) { el.textContent = '✗ ' + msg; el.classList.remove('hidden'); }
+  else el.classList.add('hidden');
+}
+
+function setLoginBtnLoading(on) {
+  const btn = document.getElementById('login-btn');
+  if (!btn) return;
+  if (on) {
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.innerHTML = '<span class="jp-spinner"></span>確認中…';
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+    btn.innerHTML = '挑戦する<span class="jp-btn-arrow"></span>';
+  }
+}
+
+async function loginUser() {
+  const nameInput = document.getElementById('name-input');
+  const pinInput = document.getElementById('pin-input');
+  const name = (nameInput.value || '').trim();
+  const pin = (pinInput.value || '').trim();
+  showLoginError('');
+
+  if (!name) {
+    nameInput.focus();
+    nameInput.style.borderBottomColor = '#bc002d';
+    setTimeout(()=>{ nameInput.style.borderBottomColor = ''; }, 1500);
+    return;
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    pinInput.focus();
+    pinInput.style.borderBottomColor = '#bc002d';
+    setTimeout(()=>{ pinInput.style.borderBottomColor = ''; }, 1500);
+    showLoginError('PIN 請輸入 4 位數字');
+    return;
+  }
+
+  setLoginBtnLoading(true);
+  const { ok, status, data } = await apiCall('/api/auth', {
+    method: 'POST',
+    body: JSON.stringify({ name, pin })
+  });
+  setLoginBtnLoading(false);
+
+  if (status === 401) { showLoginError('PIN 錯誤、請確認後再試'); return; }
+  if (status === 400) { showLoginError('名字或 PIN 格式不對'); return; }
+  if (!ok) { showLoginError('連線失敗、請確認網路或稍後再試'); return; }
+
+  currentUser = data.user;
+  saveCredentials(name, pin);
+  await renderStartSlide();
+}
+
+function saveCredentials(name, pin) {
+  try {
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({ name, pin }));
+  } catch(e) {}
+}
+function clearCredentials() {
+  try { localStorage.removeItem(CURRENT_USER_KEY); } catch(e) {}
+}
+function getSavedCredentials() {
+  try {
+    const raw = localStorage.getItem(CURRENT_USER_KEY);
+    if (!raw) return null;
+    // 兼容舊版（只存 name 字串）
+    if (!raw.startsWith('{')) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.name && obj.pin) return obj;
+    return null;
+  } catch { return null; }
+}
+
+async function logoutUser() {
+  clearCredentials();
+  currentUser = null;
+  document.getElementById('name-input').value = '';
+  const pinEl = document.getElementById('pin-input');
+  if (pinEl) pinEl.value = '';
+  showLoginError('');
+  await renderStartSlide();
+}
+
+async function tryAutoLogin() {
+  const cred = getSavedCredentials();
+  if (!cred) return false;
+  // 顯示讀取遮罩
+  const loader = document.getElementById('auto-login-loader');
+  if (loader) loader.classList.remove('hidden');
+  const { ok, data } = await apiCall('/api/auth', {
+    method: 'POST',
+    body: JSON.stringify({ name: cred.name, pin: cred.pin })
+  });
+  if (loader) loader.classList.add('hidden');
+  if (!ok) { clearCredentials(); return false; }
+  currentUser = data.user;
+  return true;
+}
+
+async function renderStartSlide() {
+  const loginBox = document.getElementById('login-box');
+  const menuBox = document.getElementById('menu-box');
+  if (!currentUser) {
+    await tryAutoLogin();
+  }
+  if (currentUser) {
+    loginBox.classList.add('hidden');
+    menuBox.classList.remove('hidden');
+    document.getElementById('welcome-name').textContent = currentUser.name;
+    const cc = document.getElementById('cum-correct'); if (cc) cc.textContent = currentUser.correctCount||0;
+    const ct = document.getElementById('cum-total'); if (ct) ct.textContent = currentUser.totalCount||0;
+    document.getElementById('player-tag-name').textContent = currentUser.name;
+    correctCount = currentUser.correctCount || 0;
+    totalCount = currentUser.totalCount || 0;
+    updateScore();
+  } else {
+    loginBox.classList.remove('hidden');
+    menuBox.classList.add('hidden');
+    correctCount = 0; totalCount = 0;
+    updateScore();
+    setTimeout(() => {
+      const inp = document.getElementById('name-input');
+      if (inp) inp.focus();
+    }, 80);
+  }
+  updateHeaderButtons();
+}
+
+function updateHeaderButtons() {
+  const reviewHeader = document.getElementById('review-header-btn');
+  if (reviewHeader) reviewHeader.disabled = !currentUser;
+  updateReviewBtn();
+}
+
+/* ========== API：記錄動作 ========== */
+async function recordAnswer(correct) {
+  if (!currentUser) return;
+  const { ok, data } = await apiCall('/api/answer', {
+    method: 'POST',
+    body: JSON.stringify({ name: currentUser.name, correct: !!correct })
+  });
+  if (ok) {
+    currentUser.correctCount = data.correctCount;
+    currentUser.totalCount = data.totalCount;
+  }
+}
+
+async function logWrong(v, step) {
+  if (!currentUser) return;
+  const { ok, data } = await apiCall('/api/wrong', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: currentUser.name,
+      verb: { masu:v.masu, kana:v.kana, meaning:v.meaning, group:v.group, teform:v.teform },
+      step
+    })
+  });
+  if (ok && data.entry) {
+    if (!currentUser.wrongLog) currentUser.wrongLog = {};
+    currentUser.wrongLog[v.masu] = data.entry;
+  }
+}
+
+/* ========== 狀態 ========== */
+let current = null;
+let correctCount = 0;
+let totalCount = 0;
+let groupAnswered = false;
+let teformAnswered = false;
+let reviewModeOn = false;
+
+function showSlide(id) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+async function backToStart() {
+  showSlide('slide-start');
+  await renderStartSlide();
+}
+
+function endPractice() {
+  openLeaderboard();
+}
+
+function startQuiz(useWrong) {
+  if (!currentUser) { renderStartSlide(); showSlide('slide-start'); return; }
+  reviewModeOn = !!useWrong;
+  if (reviewModeOn) {
+    const log = loadWrongLog();
+    if (Object.keys(log).length === 0) {
+      alert('你目前沒有錯題紀錄、先做些題目累積資料吧！');
+      return;
+    }
+  }
+  correctCount = currentUser.correctCount || 0;
+  totalCount = currentUser.totalCount || 0;
+  updateScore();
+  nextQuestion();
+}
+
+function pickVerb() {
+  if (reviewModeOn) {
+    const log = loadWrongLog();
+    const keys = Object.keys(log);
+    if (keys.length === 0) { reviewModeOn = false; return verbs[Math.floor(Math.random()*verbs.length)]; }
+    const k = keys[Math.floor(Math.random()*keys.length)];
+    const w = log[k];
+    return verbs.find(v => v.masu === w.masu) || w;
+  }
+  return verbs[Math.floor(Math.random() * verbs.length)];
+}
+
+function nextQuestion() {
+  current = pickVerb();
+  groupAnswered = false; teformAnswered = false;
+
+  document.getElementById('verb-display').textContent = current.masu;
+  document.getElementById('verb-meaning').textContent = current.kana + '　・　' + current.meaning;
+
+  document.querySelectorAll('#group-buttons .btn').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('correct-answer','wrong-answer');
+  });
+  const gr = document.getElementById('group-result'); gr.innerHTML=''; gr.className='result-side';
+
+  document.getElementById('teform-section').classList.add('invisible-box');
+  document.getElementById('teform-options').innerHTML = '';
+  const tr = document.getElementById('teform-result'); tr.innerHTML=''; tr.className='result-side';
+
+  document.getElementById('next-btn').classList.add('hidden');
+  document.getElementById('back-btn').classList.remove('hidden');
+
+  showSlide('slide-question');
+}
+
+function groupLabel(g){ return g===1?'1 類':g===2?'2 類':'3 類'; }
+
+async function checkGroup(answer) {
+  if (groupAnswered) return;
+  groupAnswered = true;
+
+  document.querySelectorAll('#group-buttons .btn').forEach(b => {
+    b.disabled = true;
+    const g = parseInt(b.dataset.group);
+    if (g === current.group) b.classList.add('correct-answer');
+    if (g === answer && g !== current.group) b.classList.add('wrong-answer');
+  });
+
+  const result = document.getElementById('group-result');
+  if (answer === current.group) {
+    result.innerHTML = '✓ 正確！';
+    result.className = 'result-side correct-text';
+    document.getElementById('teform-section').classList.remove('invisible-box');
+    renderTeformOptions();
+  } else {
+    await logWrong(current, 'group');
+    await recordAnswer(false);
+    syncFromUser();
+    result.innerHTML = '✗ 正解：<span class="ans">'+groupLabel(current.group)+'</span>';
+    result.className = 'result-side wrong-text';
+    document.getElementById('next-btn').classList.remove('hidden');
+  }
+}
+
+function generateDistractors(v) {
+  const opts = new Set();
+  const masuStem = v.masu.slice(0, -2);
+  if (v.group === 1) {
+    const root = masuStem.slice(0, -1);
+    ['って','んで','いて','いで','して'].forEach(e => opts.add(root + e));
+    opts.add(root + 'て');
+    opts.add(masuStem + 'て');
+  } else if (v.group === 2) {
+    opts.add(masuStem + 'って');
+    opts.add(masuStem + 'んで');
+    opts.add(masuStem + 'いて');
+    opts.add(masuStem + 'るて');
+  } else {
+    if (v.masu === 'します') {
+      ['すて','さして','しって','すって'].forEach(o => opts.add(o));
+    } else if (v.masu === '来ます') {
+      ['来って','来んで','くて','来いて'].forEach(o => opts.add(o));
+    } else if (v.masu.endsWith('します')) {
+      const base = v.masu.slice(0, -3);
+      opts.add(base+'すて'); opts.add(base+'さして');
+      opts.add(base+'するて'); opts.add(base+'しって');
+    }
+  }
+  opts.delete(v.teform);
+  return Array.from(opts);
+}
+
+function renderTeformOptions() {
+  const distractors = generateDistractors(current).sort(()=>Math.random()-0.5).slice(0,3);
+  const options = [current.teform, ...distractors].sort(()=>Math.random()-0.5);
+  const container = document.getElementById('teform-options');
+  container.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkTeform(opt, btn);
+    container.appendChild(btn);
+  });
+}
+
+async function checkTeform(answer, clickedBtn) {
+  if (teformAnswered) return;
+  teformAnswered = true;
+
+  document.querySelectorAll('#teform-options .btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === current.teform) b.classList.add('correct-answer');
+    if (b === clickedBtn && b.textContent !== current.teform) b.classList.add('wrong-answer');
+  });
+
+  const result = document.getElementById('teform-result');
+  if (answer === current.teform) {
+    await recordAnswer(true);
+    syncFromUser();
+    result.innerHTML = '✓ 正確！';
+    result.className = 'result-side correct-text';
+  } else {
+    await logWrong(current, 'teform');
+    await recordAnswer(false);
+    syncFromUser();
+    result.innerHTML = '✗ 正解：<span class="ans">'+current.teform+'</span>';
+    result.className = 'result-side wrong-text';
+  }
+  document.getElementById('next-btn').classList.remove('hidden');
+}
+
+function syncFromUser() {
+  if (currentUser) { correctCount = currentUser.correctCount||0; totalCount = currentUser.totalCount||0; }
+  updateScore();
+  updateReviewBtn();
+}
+
+function updateScore() {
+  document.getElementById('correct-count').textContent = correctCount;
+  document.getElementById('total-count').textContent = totalCount;
+}
+
+/* ========== 錯題複習頁 ========== */
+async function openReview() {
+  if (!currentUser) return;
+  // 從伺服器拉最新的資料（用已儲存的憑證）
+  const cred = getSavedCredentials();
+  if (cred) {
+    const { ok, data } = await apiCall('/api/auth', {
+      method: 'POST',
+      body: JSON.stringify({ name: cred.name, pin: cred.pin })
+    });
+    if (ok) currentUser = data.user;
+  }
+  const log = loadWrongLog();
+  const entries = Object.values(log).sort((a,b) => {
+    const ta = (a.wrongGroup||0)+(a.wrongTeform||0);
+    const tb = (b.wrongGroup||0)+(b.wrongTeform||0);
+    if (tb !== ta) return tb - ta;
+    return (b.lastWrong||'').localeCompare(a.lastWrong||'');
+  });
+
+  const tbody = document.getElementById('review-tbody');
+  const empty = document.getElementById('review-empty');
+  tbody.innerHTML = '';
+
+  if (entries.length === 0) {
+    empty.classList.remove('hidden');
+    document.getElementById('review-summary').textContent = '';
+  } else {
+    empty.classList.add('hidden');
+    const totalWrong = entries.reduce((s,e)=>s+(e.wrongGroup||0)+(e.wrongTeform||0), 0);
+    document.getElementById('review-summary').textContent =
+      '共 '+entries.length+' 個動詞曾答錯，累計錯誤 '+totalWrong+' 次';
+    entries.forEach(e => {
+      const tr = document.createElement('tr');
+      const total = (e.wrongGroup||0)+(e.wrongTeform||0);
+      tr.innerHTML =
+        '<td class="verb-col">'+e.masu+'</td>'+
+        '<td class="kana-col">'+e.kana+'</td>'+
+        '<td>'+e.meaning+'</td>'+
+        '<td>'+groupLabel(e.group)+'</td>'+
+        '<td class="teform-col">'+e.teform+'</td>'+
+        '<td>'+(e.wrongGroup||0)+'</td>'+
+        '<td>'+(e.wrongTeform||0)+'</td>'+
+        '<td class="count-col">'+total+'</td>'+
+        '<td style="font-size:12px;color:#888;">'+(e.lastWrong||'')+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+  showSlide('slide-review');
+}
+
+async function clearWrongLog() {
+  if (!currentUser) return;
+  if (!confirm('確定要清除 '+currentUser.name+' 的所有錯題紀錄嗎？此動作無法復原。')) return;
+  const { ok } = await apiCall('/api/clear-wrong', {
+    method: 'POST',
+    body: JSON.stringify({ name: currentUser.name })
+  });
+  if (ok) {
+    currentUser.wrongLog = {};
+    openReview();
+    updateReviewBtn();
+  } else {
+    alert('清除失敗、請稍後再試');
+  }
+}
+
+/* ========== 排行榜 ========== */
+async function openLeaderboard() {
+  const { ok, data } = await apiCall('/api/leaderboard');
+  const list = ok ? (data.users || []) : [];
+  const currentName = getCurrentUserName();
+
+  const podium = document.getElementById('podium');
+  const restList = document.getElementById('rest-list');
+  const empty = document.getElementById('lb-empty');
+  const subtitle = document.getElementById('lb-subtitle');
+
+  podium.innerHTML = '';
+  restList.innerHTML = '';
+
+  if (list.length === 0) {
+    empty.classList.remove('hidden');
+    subtitle.textContent = '';
+  } else {
+    empty.classList.add('hidden');
+    subtitle.textContent = '共 '+list.length+' 位挑戰者　｜　依累計答對題數排名';
+
+    // 前三名
+    const top3 = [list[0], list[1], list[2]];
+    top3.forEach((u, i) => {
+      const slot = document.createElement('div');
+      slot.className = 'podium-slot podium-'+(i+1);
+      if (!u) { slot.classList.add('empty'); }
+      const labels = ['金', '銀', '銅'];
+      const me = u && currentName && u.name === currentName;
+      slot.innerHTML =
+        '<div class="podium-name">'+(u ? escHtml(u.name) : '—')+ (me?'<span class="lb-me-tag">我</span>':'') +'</div>'+
+        '<div class="podium-score">'+(u ? (u.correctCount||0)+' 題' : '—')+'</div>'+
+        '<div class="podium-total">'+(u ? '共答 '+(u.totalCount||0)+' 題' : '')+'</div>'+
+        '<div class="podium-date">'+(u ? '首挑戰 '+(u.firstChallenge||'') : '')+'</div>'+
+        '<div class="podium-stand">'+labels[i]+'</div>';
+      podium.appendChild(slot);
+    });
+
+    // 4~7 名
+    const rest = list.slice(3, 10); // 最多到第10名
+    if (rest.length === 0 && list.length > 3) {
+      // nothing
+    }
+    const kanjiNum = ['四','五','六','七','八','九','十'];
+    rest.forEach((u, idx) => {
+      const rank = idx + 4;
+      const label = kanjiNum[idx] || rank;
+      const me = currentName && u.name === currentName;
+      const item = document.createElement('div');
+      item.className = 'rest-item';
+      item.innerHTML =
+        '<div class="rank">'+label+'　位</div>'+
+        '<div class="name">'+escHtml(u.name)+(me?'<span class="lb-me-tag">我</span>':'')+'</div>'+
+        '<div class="score">'+(u.correctCount||0)+' 題</div>'+
+        '<div class="date">首挑戰 '+(u.firstChallenge||'')+'</div>';
+      restList.appendChild(item);
+    });
+  }
+  showSlide('slide-leaderboard');
+}
+
+function escHtml(s) {
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+function updateReviewBtn() {
+  const btn = document.getElementById('review-mode-btn');
+  if (!btn) return;
+  const log = loadWrongLog();
+  const hasWrong = Object.keys(log).length > 0;
+  if (!currentUser || !hasWrong) {
+    btn.disabled = true;
+    btn.title = !currentUser ? '請先輸入名字' : '目前沒有錯題紀錄';
+  } else {
+    btn.disabled = false;
+    btn.title = '只練習曾答錯的題目';
+  }
+}
+
+/* ========== 鍵盤 ========== */
+document.addEventListener('keydown', (e) => {
+  const a = document.querySelector('.slide.active');
+  if (!a) return;
+  const activeId = a.id;
+  if (activeId === 'slide-start') {
+    const loginVisible = !document.getElementById('login-box').classList.contains('hidden');
+    if (loginVisible && e.key === 'Enter') loginUser();
+    else if (!loginVisible && e.key === 'Enter') startQuiz(false);
+  }
+  else if (activeId === 'slide-question') {
+    if (!groupAnswered) {
+      if (e.key==='1') checkGroup(1);
+      if (e.key==='2') checkGroup(2);
+      if (e.key==='3') checkGroup(3);
+    } else if (e.key === 'Enter') {
+      const btn = document.getElementById('next-btn');
+      if (!btn.classList.contains('hidden')) btn.click();
+    }
+  }
+});
+
+/* ========== 初始化 ========== */
+document.getElementById('verb-total').textContent = verbs.length;
+renderStartSlide();
+</script>
+</body>
+</html>
